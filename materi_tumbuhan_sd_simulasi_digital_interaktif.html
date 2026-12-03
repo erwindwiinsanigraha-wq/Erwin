@@ -1,0 +1,2261 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MATERI TUMBUHAN SD — Simulasi Digital Interaktif IPA / IPAS</title>
+
+  <!-- Memuat Tailwind CSS untuk tata letak responsif dan modern -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Memuat Three.js r128 dari cdnjs khusus untuk visualisasi Tumbuhan 3D di Tab Isi Materi -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <!-- Memuat Google Fonts (Inter & Nunito) agar ramah dibaca siswa SD -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    /* Pengaturan tipografi dasar */
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f0fdf4;
+      color: #1e293b;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Nunito', sans-serif;
+    }
+
+    /* Animasi mengambang lembut untuk elemen dekorasi halaman awal */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+
+    @keyframes sunSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes cloudFloat {
+      0%, 100% { transform: translateX(0px); }
+      50% { transform: translateX(14px); }
+    }
+
+    @keyframes plantSway {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(1.8deg); }
+    }
+
+    @keyframes rainDrop {
+      0% { transform: translateY(0px); opacity: 0.95; }
+      100% { transform: translateY(70px); opacity: 0; }
+    }
+
+    @keyframes oxygenBubble {
+      0% { transform: translateY(0px) scale(0.8); opacity: 0; }
+      25% { opacity: 0.9; }
+      100% { transform: translateY(-85px) scale(1.2); opacity: 0; }
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-float {
+      animation: floatSlow 3.5s ease-in-out infinite;
+    }
+
+    .sun-rays {
+      transform-origin: 95px 75px;
+      animation: sunSpin 24s linear infinite;
+    }
+
+    .cloud-drift {
+      animation: cloudFloat 6s ease-in-out infinite;
+    }
+
+    .plant-group {
+      transform-origin: 300px 295px;
+      transition: all 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .plant-healthy {
+      animation: plantSway 4s ease-in-out infinite;
+    }
+
+    .plant-wilted {
+      transform: rotate(15deg) translateY(10px);
+      filter: sepia(0.5) saturate(0.7);
+    }
+
+    .rain-drop-1 { animation: rainDrop 1.2s linear infinite; }
+    .rain-drop-2 { animation: rainDrop 1.2s linear 0.4s infinite; }
+    .rain-drop-3 { animation: rainDrop 1.2s linear 0.8s infinite; }
+
+    .o2-bubble-1 { animation: oxygenBubble 2.4s ease-out infinite; }
+    .o2-bubble-2 { animation: oxygenBubble 2.4s ease-out 0.8s infinite; }
+    .o2-bubble-3 { animation: oxygenBubble 2.4s ease-out 1.6s infinite; }
+
+    .tab-panel {
+      animation: fadeSlideUp 0.35s ease-out;
+    }
+
+    /* Styling kanvas Three.js agar responsif memenuhi wadah */
+    #three-canvas-container canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    #three-canvas-container canvas:active {
+      cursor: grabbing;
+    }
+
+    /* Menyembunyikan scrollbar horizontal pada menu tab di layar ponsel */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-gradient-to-b from-sky-50 via-emerald-50 to-amber-50">
+
+  <!-- ===================================================================== -->
+  <!-- 1. TAMPILAN AWAL (FULL-SCREEN LANDING SCREEN)                         -->
+  <!-- ===================================================================== -->
+  <section
+    id="landing-screen"
+    class="min-h-screen w-full flex flex-col justify-between bg-gradient-to-br from-emerald-500 via-green-600 to-teal-700 text-white relative overflow-hidden px-4 py-6 sm:py-10"
+  >
+    <!-- Dekorasi Lingkaran Cahaya Matahari & Daun Latar Belakang -->
+    <div class="pointer-events-none absolute -top-24 -right-24 w-80 h-80 rounded-full bg-amber-300/25 blur-2xl"></div>
+    <div class="pointer-events-none absolute -bottom-28 -left-28 w-96 h-96 rounded-full bg-emerald-300/20 blur-3xl"></div>
+
+    <!-- Baris Atas: Label Kurikulum & Mata Kuliah -->
+    <div class="relative z-10 max-w-5xl w-full mx-auto flex flex-wrap items-center justify-between gap-2">
+      <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-xs sm:text-sm font-bold text-amber-200">
+        <span>🌿</span>
+        <span>IPA / IPAS Sekolah Dasar (Kelas 3 & 4)</span>
+      </span>
+      <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-amber-400 text-emerald-950 text-xs font-extrabold shadow">
+        🎓 Simulasi Digital Interaktif 3D & 2D
+      </span>
+    </div>
+
+    <!-- Konten Tengah Utama: Ilustrasi, Judul Besar, Subjudul & Tombol Mulai -->
+    <div class="relative z-10 max-w-4xl w-full mx-auto my-auto py-8 flex flex-col items-center text-center">
+      <!-- Ikon Ilustrasi Tumbuhan Ceria -->
+      <div class="animate-float w-32 h-32 sm:w-40 sm:h-40 rounded-3xl bg-white/95 p-3 shadow-2xl border-4 border-amber-300 mb-6 flex items-center justify-center">
+        <svg viewBox="0 0 160 160" class="w-full h-full">
+          <!-- Pot Tanaman -->
+          <path d="M45 105 L115 105 L105 145 L55 145 Z" fill="#d97706" />
+          <rect x="40" y="96" width="80" height="12" rx="6" fill="#b45309" />
+          <!-- Batang & Daun -->
+          <path d="M80 96 L80 48" stroke="#16a34a" stroke-width="8" stroke-linecap="round" />
+          <path d="M80 78 Q48 60 44 80 Q62 93 80 78 Z" fill="#22c55e" />
+          <path d="M80 68 Q112 50 116 70 Q98 83 80 68 Z" fill="#16a34a" />
+          <!-- Bunga Matahari Tersenyum -->
+          <circle cx="80" cy="36" r="20" fill="#facc15" />
+          <circle cx="80" cy="36" r="12" fill="#fef08a" />
+          <circle cx="75" cy="34" r="2.2" fill="#1e293b" />
+          <circle cx="85" cy="34" r="2.2" fill="#1e293b" />
+          <path d="M75 39 Q80 44 85 39" stroke="#1e293b" stroke-width="2.2" fill="none" stroke-linecap="round" />
+        </svg>
+      </div>
+
+      <!-- Judul Utama -->
+      <h1 class="text-4xl sm:text-5xl md:text-6xl font-black tracking-tight text-white drop-shadow-md">
+        MATERI TUMBUHAN SD
+      </h1>
+
+      <!-- Subjudul -->
+      <p class="mt-3 sm:mt-4 text-base sm:text-xl md:text-2xl font-bold text-amber-200 max-w-2xl">
+        Media Pembelajaran &amp; Simulasi Digital Interaktif IPA / IPAS
+      </p>
+
+      <p class="mt-3 text-sm sm:text-base text-emerald-50/90 max-w-xl leading-relaxed">
+        Jelajahi bagian-bagian tubuh tumbuhan dalam tampilan <strong>3D interaktif</strong>, amati simulasi pertumbuhan tanaman, dan uji pemahamanmu lewat kuis seru!
+      </p>
+
+      <!-- Tombol Utama "Mulai" -->
+      <div class="mt-8">
+        <button
+          onclick="mulaiAplikasi()"
+          class="group inline-flex items-center gap-3 px-10 py-4 sm:px-12 sm:py-5 rounded-3xl bg-gradient-to-r from-amber-300 via-yellow-400 to-amber-400 hover:from-amber-200 hover:to-yellow-300 text-emerald-950 font-black text-xl sm:text-2xl shadow-2xl border-b-4 border-amber-600 transition-all transform hover:scale-105 active:scale-95"
+        >
+          <span>Mulai</span>
+          <span class="transition-transform group-hover:translate-x-1">🚀</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Bagian Bawah: Identitas Penyusun -->
+    <div class="relative z-10 max-w-4xl w-full mx-auto">
+      <div class="bg-white/15 backdrop-blur-md border border-white/25 rounded-2xl px-5 py-3.5 text-center shadow-lg">
+        <p class="text-xs uppercase tracking-wider text-amber-200 font-bold mb-0.5">
+          Disusun Oleh
+        </p>
+        <p class="text-sm sm:text-base font-extrabold text-white">
+          Erwin Dwi Insani Graha (NIM: 2683207039 - Kelas B) | Pendidikan Informatika - STKIP PGRI Pacitan
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 2. APLIKASI UTAMA (TERSEMBUNYI SAAT LANDING SCREEN AKTIF)             -->
+  <!-- ===================================================================== -->
+  <div id="main-app" class="hidden min-h-screen flex flex-col">
+
+    <!-- HEADER UTAMA APLIKASI -->
+    <header class="bg-gradient-to-r from-emerald-600 via-green-600 to-teal-600 text-white shadow-lg">
+      <div class="max-w-6xl mx-auto px-4 py-4 sm:py-5">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <div class="flex flex-wrap items-center gap-2 mb-1">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-amber-300 text-emerald-950">
+                IPA / IPAS SD
+              </span>
+              <span class="text-xs text-emerald-100 font-medium">
+                STKIP PGRI Pacitan
+              </span>
+            </div>
+            <h1 class="text-xl sm:text-2xl md:text-3xl font-black tracking-tight flex items-center gap-2">
+              <span>🌱</span>
+              <span>MATERI TUMBUHAN SD</span>
+            </h1>
+          </div>
+
+          <!-- Tombol Halaman Awal & Pengaturan Suara -->
+          <div class="flex items-center gap-2 self-start sm:self-center">
+            <button
+              onclick="kembaliKeHalamanAwal()"
+              class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-amber-300 hover:bg-amber-200 text-emerald-950 font-extrabold text-xs sm:text-sm shadow transition active:scale-95"
+            >
+              <span>🏠</span>
+              <span>Halaman Awal</span>
+            </button>
+
+            <button
+              id="btn-sound"
+              onclick="toggleSuara()"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl bg-white/15 hover:bg-white/25 active:scale-95 transition text-xs sm:text-sm font-bold border border-white/30 backdrop-blur-sm"
+              title="Aktifkan atau matikan efek suara"
+            >
+              <span id="sound-icon">🔊</span>
+              <span id="sound-label" class="hidden md:inline">Suara Aktif</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- NAVIGASI 5 MENU WAJIB -->
+    <nav class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-emerald-200 shadow-sm">
+      <div class="max-w-6xl mx-auto px-3 sm:px-4">
+        <div class="flex items-center gap-2 py-2.5 overflow-x-auto no-scrollbar" role="tablist">
+          <button
+            onclick="bukaTab('tujuan')"
+            id="nav-tujuan"
+            class="nav-btn flex-shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-bold transition-all bg-emerald-600 text-white shadow-md"
+          >
+            <span>🎯</span>
+            <span>1. Tujuan Pembelajaran</span>
+          </button>
+
+          <button
+            onclick="bukaTab('materi')"
+            id="nav-materi"
+            class="nav-btn flex-shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-bold transition-all bg-emerald-50 text-emerald-800 hover:bg-emerald-100"
+          >
+            <span>🧊</span>
+            <span>2. Isi Materi (3D Interaktif)</span>
+          </button>
+
+          <button
+            onclick="bukaTab('simulasi')"
+            id="nav-simulasi"
+            class="nav-btn flex-shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-bold transition-all bg-emerald-50 text-emerald-800 hover:bg-emerald-100"
+          >
+            <span>🌿</span>
+            <span>3. Simulasi Digital</span>
+          </button>
+
+          <button
+            onclick="bukaTab('kesimpulan')"
+            id="nav-kesimpulan"
+            class="nav-btn flex-shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-bold transition-all bg-emerald-50 text-emerald-800 hover:bg-emerald-100"
+          >
+            <span>💡</span>
+            <span>4. Kesimpulan</span>
+          </button>
+
+          <button
+            onclick="bukaTab('kuis')"
+            id="nav-kuis"
+            class="nav-btn flex-shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-bold transition-all bg-amber-100 text-amber-900 hover:bg-amber-200"
+          >
+            <span>🎮</span>
+            <span>5. Quiz (10 Soal)</span>
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- =================================================================== -->
+    <!-- KONTEN UTAMA 5 TAB                                                  -->
+    <!-- =================================================================== -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-6 sm:py-8">
+
+      <!-- ================================================================= -->
+      <!-- TAB 1: TUJUAN PEMBELAJARAN                                        -->
+      <!-- ================================================================= -->
+      <section id="tab-tujuan" class="tab-panel space-y-6">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-md border border-emerald-100">
+          <div class="flex flex-col md:flex-row items-center gap-6">
+            <div class="w-32 h-32 sm:w-40 sm:h-40 flex-shrink-0 bg-gradient-to-br from-sky-100 to-emerald-100 rounded-3xl p-3 flex items-center justify-center border-2 border-emerald-200 shadow-inner">
+              <svg viewBox="0 0 160 160" class="w-full h-full">
+                <path d="M45 105 L115 105 L105 145 L55 145 Z" fill="#d97706" />
+                <rect x="40" y="96" width="80" height="12" rx="6" fill="#b45309" />
+                <path d="M80 96 L80 48" stroke="#16a34a" stroke-width="7" stroke-linecap="round" />
+                <path d="M80 78 Q50 62 46 80 Q62 92 80 78 Z" fill="#22c55e" />
+                <path d="M80 68 Q110 52 114 70 Q98 82 80 68 Z" fill="#16a34a" />
+                <circle cx="80" cy="36" r="18" fill="#facc15" />
+                <circle cx="80" cy="36" r="11" fill="#fef08a" />
+                <circle cx="76" cy="34" r="2" fill="#1e293b" />
+                <circle cx="84" cy="34" r="2" fill="#1e293b" />
+                <path d="M75 39 Q80 44 85 39" stroke="#1e293b" stroke-width="2" fill="none" stroke-linecap="round" />
+              </svg>
+            </div>
+
+            <div class="flex-1 text-center md:text-left">
+              <span class="inline-block px-3 py-1 rounded-full bg-sky-100 text-sky-800 text-xs font-bold uppercase tracking-wider mb-2">
+                Selamat Datang di Kelas IPA / IPAS SD
+              </span>
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-emerald-950">
+                Mengenal Tubuh Tumbuhan &amp; Cara Tumbuhnya 🌱
+              </h2>
+              <p class="text-slate-600 mt-2 leading-relaxed text-sm sm:text-base">
+                Tumbuhan adalah makhluk hidup yang sangat penting bagi kehidupan di bumi. Melalui media pembelajaran ini, siswa akan mengamati struktur bagian tumbuhan dalam bentuk <strong>3D interaktif</strong> serta mempraktikkan simulasi pertumbuhannya.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 Poin Tujuan Pembelajaran -->
+        <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-md border border-emerald-100">
+          <div class="flex items-center gap-3 mb-6">
+            <div class="w-11 h-11 rounded-2xl bg-amber-400 text-amber-950 flex items-center justify-center text-xl font-bold shadow-sm">
+              🎯
+            </div>
+            <div>
+              <h3 class="text-xl sm:text-2xl font-extrabold text-slate-800">Tujuan Pembelajaran</h3>
+              <p class="text-sm text-slate-500">Setelah mengikuti kegiatan belajar ini, peserta didik diharapkan mampu:</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="p-5 rounded-2xl bg-gradient-to-br from-emerald-50 to-green-50 border border-emerald-200 flex gap-4">
+              <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white font-extrabold flex items-center justify-center flex-shrink-0 shadow">
+                1
+              </div>
+              <div>
+                <h4 class="font-bold text-emerald-950 text-base">Mengidentifikasi Bagian Tubuh Tumbuhan</h4>
+                <p class="text-sm text-slate-600 mt-1 leading-relaxed">
+                  Mengenal lima bagian utama tubuh tumbuhan (akar, batang, daun, bunga, serta buah dan biji) melalui pengamatan model 3D.
+                </p>
+              </div>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-gradient-to-br from-sky-50 to-blue-50 border border-sky-200 flex gap-4">
+              <div class="w-10 h-10 rounded-xl bg-sky-600 text-white font-extrabold flex items-center justify-center flex-shrink-0 shadow">
+                2
+              </div>
+              <div>
+                <h4 class="font-bold text-sky-950 text-base">Menjelaskan Fungsi Setiap Bagian</h4>
+                <p class="text-sm text-slate-600 mt-1 leading-relaxed">
+                  Memahami peran masing-masing organ tumbuhan dalam menyerap air, menyalurkan nutrisi, membuat makanan, dan berkembang biak.
+                </p>
+              </div>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-gradient-to-br from-amber-50 to-yellow-50 border border-amber-200 flex gap-4">
+              <div class="w-10 h-10 rounded-xl bg-amber-500 text-white font-extrabold flex items-center justify-center flex-shrink-0 shadow">
+                3
+              </div>
+              <div>
+                <h4 class="font-bold text-amber-950 text-base">Memahami Tahapan &amp; Faktor Pertumbuhan</h4>
+                <p class="text-sm text-slate-600 mt-1 leading-relaxed">
+                  Mengurutkan fase pertumbuhan dari biji hingga dewasa serta membuktikan pengaruh air, cahaya matahari, dan nutrisi tanah melalui simulasi.
+                </p>
+              </div>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-gradient-to-br from-teal-50 to-cyan-50 border border-teal-200 flex gap-4">
+              <div class="w-10 h-10 rounded-xl bg-teal-600 text-white font-extrabold flex items-center justify-center flex-shrink-0 shadow">
+                4
+              </div>
+              <div>
+                <h4 class="font-bold text-teal-950 text-base">Mengevaluasi Pemahaman Mandiri</h4>
+                <p class="text-sm text-slate-600 mt-1 leading-relaxed">
+                  Menjawab 10 soal kuis interaktif dengan teliti untuk mengukur penguasaan materi bagian dan pertumbuhan tumbuhan.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-6 flex justify-end">
+            <button
+              onclick="bukaTab('materi')"
+              class="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-md transition active:scale-95"
+            >
+              <span>Lanjut ke Isi Materi (3D Interaktif)</span>
+              <span>➔</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- TAB 2: ISI MATERI (KHUSUS HANYA DI TAB INI YANG MENGGUNAKAN 3D)   -->
+      <!-- ================================================================= -->
+      <section id="tab-materi" class="tab-panel hidden space-y-6">
+        <div class="bg-white rounded-3xl p-5 sm:p-8 shadow-md border border-emerald-100">
+          <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-6">
+            <div>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold mb-1">
+                <span>🧊</span>
+                <span>Eksplorasi Model Tumbuhan 3D (Three.js)</span>
+              </span>
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-800">
+                Bagian-Bagian Tubuh Tumbuhan &amp; Fungsinya
+              </h2>
+              <p class="text-sm text-slate-600 mt-1">
+                Seret (drag) layar 3D untuk memutar 360°, gunakan roda mouse/tombol zoom, dan klik bagian tumbuhan atau tombol di bawah!
+              </p>
+            </div>
+          </div>
+
+          <!-- Tombol Pemilih Bagian Tumbuhan -->
+          <div class="flex flex-wrap gap-2 mb-5">
+            <button
+              onclick="pilihBagian3D('semua')"
+              id="btn-3d-semua"
+              class="btn-3d-part px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold bg-emerald-600 text-white shadow transition"
+            >
+              🌳 Semua Bagian
+            </button>
+            <button
+              onclick="pilihBagian3D('akar')"
+              id="btn-3d-akar"
+              class="btn-3d-part px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-emerald-50 text-emerald-900 hover:bg-emerald-100 border border-emerald-200 transition"
+            >
+              1. Akar
+            </button>
+            <button
+              onclick="pilihBagian3D('batang')"
+              id="btn-3d-batang"
+              class="btn-3d-part px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-emerald-50 text-emerald-900 hover:bg-emerald-100 border border-emerald-200 transition"
+            >
+              2. Batang
+            </button>
+            <button
+              onclick="pilihBagian3D('daun')"
+              id="btn-3d-daun"
+              class="btn-3d-part px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-emerald-50 text-emerald-900 hover:bg-emerald-100 border border-emerald-200 transition"
+            >
+              3. Daun
+            </button>
+            <button
+              onclick="pilihBagian3D('bunga')"
+              id="btn-3d-bunga"
+              class="btn-3d-part px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-emerald-50 text-emerald-900 hover:bg-emerald-100 border border-emerald-200 transition"
+            >
+              4. Bunga
+            </button>
+            <button
+              onclick="pilihBagian3D('buah')"
+              id="btn-3d-buah"
+              class="btn-3d-part px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-emerald-50 text-emerald-900 hover:bg-emerald-100 border border-emerald-200 transition"
+            >
+              5. Buah &amp; Biji
+            </button>
+          </div>
+
+          <!-- Grid Utama: Kanvas 3D di Kiri & Panel Penjelasan di Kanan -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+
+            <!-- KANVAS THREE.JS 3D -->
+            <div class="lg:col-span-7 flex flex-col">
+              <div class="relative w-full h-[360px] sm:h-[430px] rounded-3xl overflow-hidden border-4 border-emerald-200 bg-gradient-to-b from-sky-200 via-sky-100 to-emerald-100 shadow-inner">
+                <!-- Label Petunjuk Interaksi di Pojok Kiri Atas -->
+                <div class="absolute top-3 left-3 z-10 pointer-events-none px-3 py-1.5 rounded-full bg-white/90 backdrop-blur text-emerald-950 text-xs font-extrabold shadow">
+                  🔄 Putar 360° • 👆 Klik Bagian Tumbuhan
+                </div>
+
+                <!-- Wadah Kanvas Three.js -->
+                <div id="three-canvas-container" class="w-full h-full"></div>
+
+                <!-- Bar Kontrol Kamera 3D di Bagian Bawah Kanvas -->
+                <div class="absolute bottom-3 left-3 right-3 z-10 flex flex-wrap items-center justify-between gap-2 bg-white/90 backdrop-blur-md px-3 py-2 rounded-2xl border border-emerald-200 shadow">
+                  <div class="flex items-center gap-1.5">
+                    <button
+                      onclick="ubahZoom3D(-0.8)"
+                      class="w-8 h-8 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-950 font-black text-base flex items-center justify-center transition"
+                      title="Perbesar (Zoom In)"
+                    >
+                      +
+                    </button>
+                    <button
+                      onclick="ubahZoom3D(0.8)"
+                      class="w-8 h-8 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-950 font-black text-base flex items-center justify-center transition"
+                      title="Perkecil (Zoom Out)"
+                    >
+                      −
+                    </button>
+                  </div>
+
+                  <div class="flex items-center gap-1.5">
+                    <button
+                      id="btn-auto-rotate"
+                      onclick="toggleAutoRotate3D()"
+                      class="px-3 py-1.5 rounded-xl bg-sky-600 text-white text-xs font-bold shadow-sm transition"
+                    >
+                      🔄 Auto-Putar: Aktif
+                    </button>
+                    <button
+                      onclick="resetKamera3D()"
+                      class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition"
+                    >
+                      🎯 Reset Kamera
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- PANEL PENJELASAN FUNGSI BAGIAN TUMBUHAN -->
+            <div class="lg:col-span-5 flex flex-col justify-between space-y-4">
+              <div id="panel-penjelasan-3d" class="p-6 rounded-3xl bg-gradient-to-br from-emerald-50 to-green-50 border-2 border-emerald-300 shadow-sm flex-grow flex flex-col justify-center">
+                <div class="flex items-center gap-3 mb-3">
+                  <div id="materi-3d-icon" class="w-12 h-12 rounded-2xl bg-emerald-600 text-white text-2xl flex items-center justify-center shadow">
+                    🌳
+                  </div>
+                  <div>
+                    <span id="materi-3d-badge" class="text-xs font-extrabold uppercase tracking-wider text-emerald-700">
+                      Struktur Lengkap Tumbuhan
+                    </span>
+                    <h3 id="materi-3d-judul" class="text-xl sm:text-2xl font-extrabold text-emerald-950">
+                      5 Bagian Utama Tumbuhan
+                    </h3>
+                  </div>
+                </div>
+
+                <p id="materi-3d-deskripsi" class="text-slate-700 text-sm sm:text-base leading-relaxed">
+                  Tumbuhan tersusun atas lima bagian utama yang saling bekerja sama: <strong>Akar</strong> di dalam tanah, <strong>Batang</strong> yang tegak menopang, <strong>Daun</strong> hijau tempat memasak makanan, <strong>Bunga</strong> sebagai alat perkembangbiakan, serta <strong>Buah dan Biji</strong> sebagai calon tumbuhan baru.
+                </p>
+
+                <div id="materi-3d-poin-box" class="mt-4 p-4 rounded-2xl bg-white/90 border border-emerald-200 space-y-1.5">
+                  <p class="text-xs font-extrabold text-emerald-800 uppercase">💡 Tahukah Kamu?</p>
+                  <p id="materi-3d-fakta" class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                    Coba klik langsung pada bagian <strong>akar di dalam kotak tanah transparan</strong>, <strong>batang</strong>, <strong>daun</strong>, <strong>bunga</strong>, atau <strong>buah &amp; biji</strong> pada model 3D di samping untuk melihat sorotan dan fungsinya!
+                  </p>
+                </div>
+              </div>
+
+              <!-- Ringkasan Kartu Cepat 5 Bagian -->
+              <div class="grid grid-cols-2 gap-2.5 text-xs">
+                <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-950">
+                  <strong>🌱 Akar &amp; Batang:</strong> Menyerap dan menyalurkan air serta mineral dari tanah.
+                </div>
+                <div class="p-3 rounded-2xl bg-sky-50 border border-sky-200 text-sky-950">
+                  <strong>🌿 Daun, Bunga &amp; Buah:</strong> Fotosintesis dan menghasilkan biji baru.
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- KOTAK SUMBER REFERENSI RESMI (SESUAI SPESIFIKASI) -->
+        <div class="bg-gradient-to-r from-slate-800 to-slate-900 text-white rounded-3xl p-6 sm:p-7 shadow-md">
+          <div class="flex items-start gap-4">
+            <div class="w-12 h-12 rounded-2xl bg-amber-400 text-slate-950 flex items-center justify-center text-2xl flex-shrink-0 font-bold shadow">
+              📚
+            </div>
+            <div>
+              <span class="text-xs font-extrabold uppercase tracking-wider text-amber-300">
+                Validitas Data Pembelajaran
+              </span>
+              <h3 class="text-lg sm:text-xl font-extrabold text-white mt-0.5">
+                Sumber Referensi Resmi
+              </h3>
+              <p class="text-sm sm:text-base text-slate-200 mt-2 leading-relaxed">
+                <strong>Buku Siswa Ilmu Pengetahuan Alam dan Sosial (IPAS) untuk SD Kelas IV</strong>, Pusat Perbukuan, Badan Standar, Kurikulum, dan Asesmen Pendidikan, Kementerian Pendidikan, Kebudayaan, Riset, dan Teknologi (Kemendikbudristek).
+              </p>
+            </div>
+          </div>
+
+          <div class="mt-5 flex justify-end">
+            <button
+              onclick="bukaTab('simulasi')"
+              class="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-sm shadow-md transition active:scale-95"
+            >
+              <span>Lanjut ke Simulasi Digital (2D)</span>
+              <span>➔</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- TAB 3: SIMULASI DIGITAL (ANIMASI 2D SAJA, TANPA 3D)               -->
+      <!-- ================================================================= -->
+      <section id="tab-simulasi" class="tab-panel hidden space-y-6">
+        <div class="bg-white rounded-3xl p-5 sm:p-8 shadow-md border border-emerald-100">
+          <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+            <div>
+              <span class="inline-block px-3 py-1 rounded-full bg-sky-100 text-sky-800 text-xs font-extrabold mb-1">
+                Simulasi Animasi 2D Interaktif
+              </span>
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-800">
+                Simulasi Pertumbuhan &amp; Perawatan Tumbuhan
+              </h2>
+              <p class="text-sm text-slate-600 mt-1">
+                Amati tahapan pertumbuhan tanaman dari biji hingga berbuah, lalu uji coba eksperimen merawat tanaman!
+              </p>
+            </div>
+
+            <button
+              id="btn-auto-grow"
+              onclick="putarAnimasiPertumbuhan()"
+              class="self-start md:self-center inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm shadow-md transition active:scale-95"
+            >
+              <span>▶️</span>
+              <span id="label-auto-grow">Putar Animasi Tumbuh Otomatis</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- PANGGUNG VISUAL ANIMASI 2D SVG -->
+            <div class="lg:col-span-7 space-y-4">
+              <div class="relative rounded-3xl overflow-hidden border-4 border-emerald-200 shadow-inner bg-sky-200">
+                <div id="sim-stage-badge" class="absolute top-3 left-3 z-10 px-3.5 py-1.5 rounded-full bg-white/90 backdrop-blur text-emerald-950 text-xs font-extrabold shadow">
+                  Fase Saat Ini: Tahap 1 — Biji
+                </div>
+
+                <svg id="simulasi-svg" viewBox="0 0 600 400" class="w-full h-auto block">
+                  <defs>
+                    <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#38bdf8" />
+                      <stop offset="100%" stop-color="#e0f2fe" />
+                    </linearGradient>
+                    <linearGradient id="soilGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#78350f" />
+                      <stop offset="100%" stop-color="#451a03" />
+                    </linearGradient>
+                  </defs>
+
+                  <!-- Langit -->
+                  <rect id="sim-sky" x="0" y="0" width="600" height="290" fill="url(#skyGrad)" />
+
+                  <!-- Matahari & Sinarnya -->
+                  <g id="sim-sun-group" class="transition-opacity duration-500">
+                    <g class="sun-rays">
+                      <line x1="95" y1="20" x2="95" y2="38" stroke="#facc15" stroke-width="5" stroke-linecap="round" />
+                      <line x1="95" y1="112" x2="95" y2="130" stroke="#facc15" stroke-width="5" stroke-linecap="round" />
+                      <line x1="40" y1="75" x2="58" y2="75" stroke="#facc15" stroke-width="5" stroke-linecap="round" />
+                      <line x1="132" y1="75" x2="150" y2="75" stroke="#facc15" stroke-width="5" stroke-linecap="round" />
+                      <line x1="56" y1="36" x2="69" y2="49" stroke="#facc15" stroke-width="5" stroke-linecap="round" />
+                      <line x1="121" y1="101" x2="134" y2="114" stroke="#facc15" stroke-width="5" stroke-linecap="round" />
+                      <line x1="134" y1="36" x2="121" y2="49" stroke="#facc15" stroke-width="5" stroke-linecap="round" />
+                      <line x1="69" y1="101" x2="56" y2="114" stroke="#facc15" stroke-width="5" stroke-linecap="round" />
+                    </g>
+                    <circle cx="95" cy="75" r="30" fill="#facc15" />
+                    <circle cx="95" cy="75" r="23" fill="#fef08a" />
+                  </g>
+
+                  <!-- Awan Putih Melayang -->
+                  <g class="cloud-drift" opacity="0.92">
+                    <circle cx="430" cy="68" r="22" fill="#ffffff" />
+                    <circle cx="455" cy="60" r="28" fill="#ffffff" />
+                    <circle cx="485" cy="68" r="22" fill="#ffffff" />
+                    <rect x="425" y="68" width="65" height="22" rx="10" fill="#ffffff" />
+                  </g>
+
+                  <!-- Awan Mendung (Muncul jika Cahaya Matahari = False) -->
+                  <g id="sim-dark-cloud" opacity="0" class="transition-opacity duration-500">
+                    <circle cx="80" cy="78" r="26" fill="#64748b" />
+                    <circle cx="110" cy="70" r="32" fill="#475569" />
+                    <circle cx="140" cy="78" r="26" fill="#64748b" />
+                    <rect x="75" y="78" width="70" height="24" rx="12" fill="#475569" />
+                  </g>
+
+                  <!-- Tetesan Air Hujan/Siraman (Aktif jika Air = True) -->
+                  <g id="sim-water-group" class="transition-opacity duration-300">
+                    <path d="M265 135 Q260 147 265 152 Q270 147 265 135 Z" fill="#0284c7" class="rain-drop-1" />
+                    <path d="M300 120 Q295 132 300 137 Q305 132 300 120 Z" fill="#0284c7" class="rain-drop-2" />
+                    <path d="M335 140 Q330 152 335 157 Q340 152 335 140 Z" fill="#0284c7" class="rain-drop-3" />
+                  </g>
+
+                  <!-- Gelembung Oksigen O2 (Muncul saat hasil eksperimen subur/sehat!) -->
+                  <g id="sim-oxygen-group" style="display: none;">
+                    <g class="o2-bubble-1">
+                      <circle cx="235" cy="180" r="13" fill="#e0f2fe" stroke="#0284c7" stroke-width="2" />
+                      <text x="235" y="184" text-anchor="middle" font-size="10" font-weight="bold" fill="#0369a1">O₂</text>
+                    </g>
+                    <g class="o2-bubble-2">
+                      <circle cx="368" cy="165" r="14" fill="#e0f2fe" stroke="#0284c7" stroke-width="2" />
+                      <text x="368" y="169" text-anchor="middle" font-size="10" font-weight="bold" fill="#0369a1">O₂</text>
+                    </g>
+                    <g class="o2-bubble-3">
+                      <circle cx="265" cy="135" r="12" fill="#e0f2fe" stroke="#0284c7" stroke-width="2" />
+                      <text x="265" y="139" text-anchor="middle" font-size="9" font-weight="bold" fill="#0369a1">O₂</text>
+                    </g>
+                  </g>
+
+                  <!-- Lapisan Tanah & Rumput -->
+                  <rect x="0" y="290" width="600" height="110" fill="url(#soilGrad)" />
+                  <rect id="sim-grass" x="0" y="282" width="600" height="16" fill="#4d7c0f" />
+
+                  <!-- Butiran Nutrisi / Pupuk di Dalam Tanah (Aktif jika Nutrisi = True) -->
+                  <g id="sim-nutrient-group" class="transition-opacity duration-300">
+                    <circle cx="245" cy="325" r="4.5" fill="#fbbf24" />
+                    <circle cx="270" cy="350" r="4" fill="#34d399" />
+                    <circle cx="330" cy="330" r="4.5" fill="#fbbf24" />
+                    <circle cx="355" cy="355" r="4" fill="#34d399" />
+                    <circle cx="295" cy="372" r="4.5" fill="#fbbf24" />
+                  </g>
+
+                  <!-- GRUP TUMBUHAN 2D DINAMIS (TAHAP 1 - 4) -->
+                  <g id="plant-visual-container" class="plant-group plant-healthy">
+                    <!-- TAHAP 1: BIJI -->
+                    <g id="stage-1-seed">
+                      <ellipse cx="300" cy="308" rx="15" ry="10" fill="#d97706" stroke="#fef3c7" stroke-width="2" />
+                      <path d="M293 308 Q300 302 307 308" stroke="#78350f" stroke-width="2" fill="none" />
+                    </g>
+
+                    <!-- TAHAP 2: KECAMBAH -->
+                    <g id="stage-2-sprout" style="display: none;">
+                      <path d="M300 302 Q294 322 285 336 M300 302 Q305 325 312 339" stroke="#fef3c7" stroke-width="3.5" fill="none" stroke-linecap="round" />
+                      <ellipse cx="300" cy="300" rx="11" ry="7" fill="#d97706" />
+                      <path d="M300 296 Q296 268 300 248" stroke="#22c55e" stroke-width="6" fill="none" stroke-linecap="round" />
+                      <path d="M300 250 Q276 238 272 252 Q286 262 300 250 Z" fill="#4ade80" />
+                      <path d="M300 250 Q324 238 328 252 Q314 262 300 250 Z" fill="#22c55e" />
+                    </g>
+
+                    <!-- TAHAP 3: TANAMAN MUDA -->
+                    <g id="stage-3-young" style="display: none;">
+                      <path d="M300 294 Q282 325 255 352 M300 294 Q292 335 282 368 M300 294 Q316 328 342 355 M300 294 Q306 340 318 370" stroke="#fef3c7" stroke-width="4" fill="none" stroke-linecap="round" />
+                      <path d="M300 294 L300 175" stroke="#16a34a" stroke-width="9" stroke-linecap="round" />
+                      <path d="M300 255 Q255 232 242 255 Q268 275 300 255 Z" fill="#22c55e" />
+                      <path d="M300 232 Q345 208 358 232 Q332 252 300 232 Z" fill="#16a34a" />
+                      <path d="M300 205 Q258 182 246 205 Q272 224 300 205 Z" fill="#22c55e" />
+                      <path d="M300 185 Q340 164 350 185 Q326 202 300 185 Z" fill="#4ade80" />
+                    </g>
+
+                    <!-- TAHAP 4: TANAMAN DEWASA BERBUNGA & BERBUAH -->
+                    <g id="stage-4-adult" style="display: none;">
+                      <path d="M300 294 Q270 330 230 368 M300 294 Q285 342 265 385 M300 294 Q300 348 298 390 M300 294 Q320 340 338 382 M300 294 Q335 328 370 365" stroke="#fef3c7" stroke-width="4.5" fill="none" stroke-linecap="round" />
+                      <path d="M300 294 L300 115" stroke="#15803d" stroke-width="11" stroke-linecap="round" />
+                      <path d="M300 185 Q272 170 255 152" stroke="#16a34a" stroke-width="6" fill="none" stroke-linecap="round" />
+                      <path d="M300 165 Q330 152 348 138" stroke="#16a34a" stroke-width="6" fill="none" stroke-linecap="round" />
+                      <path d="M300 262 Q245 236 230 262 Q262 284 300 262 Z" fill="#22c55e" />
+                      <path d="M300 242 Q355 216 370 242 Q338 264 300 242 Z" fill="#16a34a" />
+                      <path d="M300 212 Q242 186 228 212 Q260 234 300 212 Z" fill="#22c55e" />
+                      <path d="M300 192 Q358 166 372 192 Q340 214 300 192 Z" fill="#16a34a" />
+                      <path d="M300 152 Q252 130 240 152 Q268 170 300 152 Z" fill="#4ade80" />
+                      <!-- Buah Merah Matang -->
+                      <circle cx="352" cy="152" r="15" fill="#ef4444" />
+                      <circle cx="347" cy="147" r="4" fill="#fecaca" />
+                      <!-- Bunga Utama -->
+                      <g transform="translate(300, 102)">
+                        <circle cx="0" cy="-20" r="14" fill="#fb923c" />
+                        <circle cx="19" cy="-6" r="14" fill="#fb923c" />
+                        <circle cx="12" cy="16" r="14" fill="#fb923c" />
+                        <circle cx="-12" cy="16" r="14" fill="#fb923c" />
+                        <circle cx="-19" cy="-6" r="14" fill="#fb923c" />
+                        <circle cx="0" cy="0" r="14" fill="#facc15" />
+                      </g>
+                      <!-- Bunga Kedua -->
+                      <g transform="translate(250, 145) scale(0.68)">
+                        <circle cx="0" cy="-20" r="14" fill="#f472b6" />
+                        <circle cx="19" cy="-6" r="14" fill="#f472b6" />
+                        <circle cx="12" cy="16" r="14" fill="#f472b6" />
+                        <circle cx="-12" cy="16" r="14" fill="#f472b6" />
+                        <circle cx="-19" cy="-6" r="14" fill="#f472b6" />
+                        <circle cx="0" cy="0" r="14" fill="#fef08a" />
+                      </g>
+                    </g>
+                  </g>
+                </svg>
+              </div>
+
+              <!-- Kotak Penjelasan Hasil Simulasi -->
+              <div id="sim-feedback-box" class="p-5 rounded-2xl bg-emerald-50 border-2 border-emerald-300 transition-all">
+                <div class="flex items-start gap-3">
+                  <span id="sim-feedback-icon" class="text-2xl">🫘</span>
+                  <div>
+                    <h3 id="sim-feedback-title" class="font-extrabold text-emerald-950 text-base sm:text-lg">
+                      Tahap 1: Biji di Dalam Tanah
+                    </h3>
+                    <p id="sim-feedback-desc" class="text-sm text-slate-700 mt-1 leading-relaxed">
+                      Biji ditanam di dalam tanah yang subur. Dengan bantuan air dan suhu yang hangat, kulit biji melunak dan bersiap menumbuhkan akar pertama.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- PANEL KONTROL SIMULASI -->
+            <div class="lg:col-span-5 space-y-5">
+              <!-- Kontrol 1: 4 Tahapan Pertumbuhan -->
+              <div class="p-5 rounded-3xl bg-sky-50/80 border border-sky-200 space-y-3">
+                <div class="flex items-center justify-between">
+                  <h3 class="font-extrabold text-sky-950 text-base">
+                    1️⃣ Tahapan Pertumbuhan Tumbuhan
+                  </h3>
+                  <span class="text-xs font-bold text-sky-700 bg-sky-100 px-2.5 py-1 rounded-full">
+                    4 Fase
+                  </span>
+                </div>
+                <p class="text-xs text-slate-600">
+                  Klik setiap fase di bawah untuk melihat perubahan bentuk tumbuhan:
+                </p>
+
+                <div class="grid grid-cols-2 gap-2.5">
+                  <button
+                    onclick="aturTahapPertumbuhan(1)"
+                    id="btn-tahap-1"
+                    class="tahap-btn p-3 rounded-2xl text-left font-bold text-xs sm:text-sm bg-emerald-600 text-white shadow transition"
+                  >
+                    🫘 1. Biji
+                  </button>
+                  <button
+                    onclick="aturTahapPertumbuhan(2)"
+                    id="btn-tahap-2"
+                    class="tahap-btn p-3 rounded-2xl text-left font-bold text-xs sm:text-sm bg-white text-slate-700 hover:bg-emerald-100 border border-slate-200 transition"
+                  >
+                    🌱 2. Kecambah
+                  </button>
+                  <button
+                    onclick="aturTahapPertumbuhan(3)"
+                    id="btn-tahap-3"
+                    class="tahap-btn p-3 rounded-2xl text-left font-bold text-xs sm:text-sm bg-white text-slate-700 hover:bg-emerald-100 border border-slate-200 transition"
+                  >
+                    🌿 3. Tumbuhan Muda
+                  </button>
+                  <button
+                    onclick="aturTahapPertumbuhan(4)"
+                    id="btn-tahap-4"
+                    class="tahap-btn p-3 rounded-2xl text-left font-bold text-xs sm:text-sm bg-white text-slate-700 hover:bg-emerald-100 border border-slate-200 transition"
+                  >
+                    🌻 4. Tumbuhan Dewasa
+                  </button>
+                </div>
+              </div>
+
+              <!-- Kontrol 2: Eksperimen Merawat Tumbuhan (True / False & If-Else) -->
+              <div class="p-5 rounded-3xl bg-amber-50/90 border-2 border-amber-300 space-y-4">
+                <div>
+                  <div class="flex items-center justify-between">
+                    <h3 class="font-extrabold text-amber-950 text-base">
+                      2️⃣ Eksperimen Merawat Tumbuhan
+                    </h3>
+                    <span class="text-xs font-bold text-amber-900 bg-amber-200 px-2.5 py-1 rounded-full">
+                      True / False
+                    </span>
+                  </div>
+                  <p class="text-xs text-slate-600 mt-1">
+                    Atur saklar kebutuhan tanaman di bawah ini, lalu tekan tombol <strong>Lihat Hasil Pertumbuhan</strong>!
+                  </p>
+                </div>
+
+                <div class="space-y-2.5">
+                  <!-- Saklar Air -->
+                  <button
+                    onclick="ubahFaktor('air')"
+                    id="toggle-air"
+                    class="w-full flex items-center justify-between p-3.5 rounded-2xl bg-white border-2 border-emerald-400 shadow-sm transition active:scale-[0.99]"
+                  >
+                    <div class="flex items-center gap-3">
+                      <span class="text-2xl">💧</span>
+                      <div class="text-left">
+                        <p class="font-bold text-sm text-slate-800">Air</p>
+                        <p class="text-[11px] text-slate-500">Diserap akar dari dalam tanah</p>
+                      </div>
+                    </div>
+                    <span id="status-air" class="px-3 py-1 rounded-xl text-xs font-extrabold bg-emerald-100 text-emerald-800">
+                      AKTIF (True)
+                    </span>
+                  </button>
+
+                  <!-- Saklar Cahaya Matahari -->
+                  <button
+                    onclick="ubahFaktor('cahaya')"
+                    id="toggle-cahaya"
+                    class="w-full flex items-center justify-between p-3.5 rounded-2xl bg-white border-2 border-emerald-400 shadow-sm transition active:scale-[0.99]"
+                  >
+                    <div class="flex items-center gap-3">
+                      <span class="text-2xl">☀️</span>
+                      <div class="text-left">
+                        <p class="font-bold text-sm text-slate-800">Cahaya Matahari</p>
+                        <p class="text-[11px] text-slate-500">Energi utama fotosintesis</p>
+                      </div>
+                    </div>
+                    <span id="status-cahaya" class="px-3 py-1 rounded-xl text-xs font-extrabold bg-emerald-100 text-emerald-800">
+                      AKTIF (True)
+                    </span>
+                  </button>
+
+                  <!-- Saklar Nutrisi / Pupuk -->
+                  <button
+                    onclick="ubahFaktor('nutrisi')"
+                    id="toggle-nutrisi"
+                    class="w-full flex items-center justify-between p-3.5 rounded-2xl bg-white border-2 border-emerald-400 shadow-sm transition active:scale-[0.99]"
+                  >
+                    <div class="flex items-center gap-3">
+                      <span class="text-2xl">🌱</span>
+                      <div class="text-left">
+                        <p class="font-bold text-sm text-slate-800">Nutrisi / Pupuk</p>
+                        <p class="text-[11px] text-slate-500">Zat hara penyubur tanaman</p>
+                      </div>
+                    </div>
+                    <span id="status-nutrisi" class="px-3 py-1 rounded-xl text-xs font-extrabold bg-emerald-100 text-emerald-800">
+                      AKTIF (True)
+                    </span>
+                  </button>
+                </div>
+
+                <button
+                  onclick="cekHasilPertumbuhan()"
+                  class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-700 hover:to-green-700 text-white font-extrabold text-sm sm:text-base shadow-lg transition active:scale-95 flex items-center justify-center gap-2"
+                >
+                  <span>🔍</span>
+                  <span>Lihat Hasil Pertumbuhan</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-6 flex justify-end">
+            <button
+              onclick="bukaTab('kesimpulan')"
+              class="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-md transition active:scale-95"
+            >
+              <span>Lanjut ke Kesimpulan</span>
+              <span>➔</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- TAB 4: KESIMPULAN                                                 -->
+      <!-- ================================================================= -->
+      <section id="tab-kesimpulan" class="tab-panel hidden space-y-6">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-md border border-emerald-100">
+          <div class="flex items-center gap-3 mb-6">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center text-2xl shadow">
+              💡
+            </div>
+            <div>
+              <span class="text-xs font-bold text-emerald-700 uppercase tracking-wider">Rangkuman Materi</span>
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-800">Kesimpulan Pembelajaran</h2>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="p-5 rounded-2xl bg-emerald-50 border border-emerald-200">
+              <h3 class="font-extrabold text-emerald-950 text-base flex items-center gap-2">
+                <span>1️⃣</span>
+                <span>Fungsi 5 Bagian Utama Tumbuhan</span>
+              </h3>
+              <p class="text-sm text-slate-700 mt-2 leading-relaxed">
+                <strong>Akar</strong> menyerap air dan zat hara; <strong>batang</strong> menyalurkannya ke seluruh bagian; <strong>daun</strong> memasak makanan (fotosintesis); <strong>bunga</strong> sebagai alat perkembangbiakan; serta <strong>buah dan biji</strong> menghasilkan calon tanaman baru.
+              </p>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-sky-50 border border-sky-200">
+              <h3 class="font-extrabold text-sky-950 text-base flex items-center gap-2">
+                <span>2️⃣</span>
+                <span>Tahapan Pertumbuhan Tumbuhan</span>
+              </h3>
+              <p class="text-sm text-slate-700 mt-2 leading-relaxed">
+                Pertumbuhan tumbuhan berbiji terjadi secara bertahap mulai dari <strong>Biji ➔ Kecambah ➔ Tumbuhan Muda ➔ Tumbuhan Dewasa yang Berbunga dan Berbuah</strong>.
+              </p>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-amber-50 border border-amber-200">
+              <h3 class="font-extrabold text-amber-950 text-base flex items-center gap-2">
+                <span>3️⃣</span>
+                <span>Tiga Faktor Penting Pertumbuhan</span>
+              </h3>
+              <p class="text-sm text-slate-700 mt-2 leading-relaxed">
+                Agar tumbuhan dapat berfotosintesis, menghasilkan oksigen (O₂), dan tumbuh subur hingga berbuah, tumbuhan memerlukan <strong>air</strong>, <strong>cahaya matahari</strong>, dan <strong>nutrisi tanah</strong> yang cukup.
+              </p>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-rose-50 border border-rose-200">
+              <h3 class="font-extrabold text-rose-950 text-base flex items-center gap-2">
+                <span>4️⃣</span>
+                <span>Akibat Kekurangan Kebutuhan Dasar</span>
+              </h3>
+              <p class="text-sm text-slate-700 mt-2 leading-relaxed">
+                Jika salah satu dari air, cahaya matahari, atau nutrisi tidak terpenuhi, pertumbuhan tumbuhan akan terhambat, daunnya layu menguning, dan gagal menghasilkan buah.
+              </p>
+            </div>
+          </div>
+
+          <div class="mt-8 p-5 rounded-2xl bg-gradient-to-r from-amber-100 to-yellow-100 border border-amber-300 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div>
+              <h4 class="font-extrabold text-amber-950 text-base">Siap Menguji Kemampuanmu?</h4>
+              <p class="text-xs sm:text-sm text-amber-900">
+                Kerjakan 10 soal pilihan ganda interaktif untuk mendapatkan nilai terbaikmu!
+              </p>
+            </div>
+            <button
+              onclick="bukaTab('kuis')"
+              class="flex-shrink-0 inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold shadow-md transition active:scale-95"
+            >
+              <span>🎮 Mulai Quiz (10 Soal)</span>
+              <span>➔</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- TAB 5: QUIZ (10 SOAL PILIHAN GANDA)                               -->
+      <!-- ================================================================= -->
+      <section id="tab-kuis" class="tab-panel hidden space-y-6">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-md border border-emerald-100 max-w-3xl mx-auto">
+
+          <!-- LAYAR PERTANYAAN -->
+          <div id="quiz-active-screen">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <span id="quiz-progress-text" class="px-3.5 py-1.5 rounded-full bg-sky-100 text-sky-900 text-xs sm:text-sm font-extrabold">
+                Soal 1 dari 10
+              </span>
+              <span id="quiz-score-badge" class="px-3.5 py-1.5 rounded-full bg-amber-100 text-amber-900 text-xs sm:text-sm font-extrabold">
+                ⭐ Skor Langsung: 0
+              </span>
+            </div>
+
+            <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden mb-6 border border-slate-200">
+              <div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-green-500 transition-all duration-300" style="width: 10%"></div>
+            </div>
+
+            <div class="p-5 sm:p-6 rounded-2xl bg-emerald-50/70 border border-emerald-200 mb-5">
+              <p id="quiz-question-text" class="text-base sm:text-lg font-extrabold text-slate-800 leading-snug">
+                Memuat pertanyaan...
+              </p>
+            </div>
+
+            <div id="quiz-options-container" class="space-y-3"></div>
+
+            <!-- Umpan Balik Instan Benar / Salah -->
+            <div id="quiz-feedback-box" class="hidden mt-5 p-4 sm:p-5 rounded-2xl border-2 transition-all">
+              <p id="quiz-feedback-title" class="font-extrabold text-base"></p>
+              <p id="quiz-feedback-explanation" class="text-sm mt-1 leading-relaxed"></p>
+            </div>
+
+            <div class="mt-6 flex justify-end">
+              <button
+                id="btn-next-question"
+                onclick="soalBerikutnya()"
+                class="hidden inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold shadow-md transition active:scale-95"
+              >
+                <span id="btn-next-label">Soal Berikutnya</span>
+                <span>➔</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- LAYAR SKOR AKHIR QUIZ -->
+          <div id="quiz-result-screen" class="hidden text-center py-4 space-y-6">
+            <div class="inline-flex items-center justify-center w-24 h-24 rounded-full bg-amber-100 border-4 border-amber-400 text-5xl shadow-md">
+              🏆
+            </div>
+
+            <div>
+              <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold uppercase">
+                Hasil Akhir Quiz
+              </span>
+              <h2 id="result-predicate" class="text-2xl sm:text-3xl font-extrabold text-slate-800 mt-2">
+                Predikat Nilai
+              </h2>
+              <p id="result-message" class="text-sm text-slate-600 mt-1 max-w-md mx-auto">
+                Keterangan hasil evaluasi.
+              </p>
+            </div>
+
+            <div class="max-w-sm mx-auto p-6 rounded-3xl bg-gradient-to-br from-emerald-600 to-green-700 text-white shadow-lg">
+              <p class="text-xs uppercase tracking-wider text-emerald-100 font-bold">Nilai Akhir Kamu</p>
+              <p id="result-final-score" class="text-5xl font-black my-1">100</p>
+              <p class="text-xs text-emerald-100">Skala 0 – 100</p>
+
+              <div class="grid grid-cols-2 gap-3 mt-4 pt-4 border-t border-white/20 text-sm">
+                <div class="bg-white/15 rounded-xl p-2.5">
+                  <p class="text-xs text-emerald-100">Benar</p>
+                  <p id="result-correct-count" class="font-extrabold text-lg">10 Soal</p>
+                </div>
+                <div class="bg-white/15 rounded-xl p-2.5">
+                  <p class="text-xs text-emerald-100">Salah</p>
+                  <p id="result-wrong-count" class="font-extrabold text-lg">0 Soal</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-2 flex flex-wrap justify-center gap-3">
+              <button
+                onclick="mulaiUlangKuis()"
+                class="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold shadow-md transition active:scale-95"
+              >
+                <span>🔄 Ulangi Quiz</span>
+              </button>
+              <button
+                onclick="bukaTab('materi')"
+                class="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 font-bold border border-emerald-200 transition active:scale-95"
+              >
+                <span>🧊 Lihat Materi 3D</span>
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+
+    <!-- FOOTER APLIKASI -->
+    <footer class="bg-white border-t border-emerald-200 py-4 px-4 mt-8">
+      <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-600 text-center sm:text-left">
+        <p>
+          <strong>MATERI TUMBUHAN SD</strong> — Media Pembelajaran &amp; Simulasi Digital Interaktif IPA / IPAS
+        </p>
+        <p>
+          Erwin Dwi Insani Graha (NIM: 2683207039 - Kelas B) | Pendidikan Informatika - STKIP PGRI Pacitan
+        </p>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- SCRIPT JAVASCRIPT: NAVIGASI, THREE.JS 3D PLANT, SIMULASI 2D, & QUIZ   -->
+  <!-- ===================================================================== -->
+  <script>
+    // =========================================================================
+    // 1. STATUS GLOBAL & EFEK SUARA (WEB AUDIO API)
+    // =========================================================================
+    let suaraAktif = true;
+
+    function bunyikanNada(jenis) {
+      if (!suaraAktif) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        if (jenis === 'benar') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+          osc.frequency.setValueAtTime(659.25, ctx.currentTime + 0.09);
+          osc.frequency.setValueAtTime(783.99, ctx.currentTime + 0.18);
+          gain.gain.setValueAtTime(0.12, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.34);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.34);
+        } else if (jenis === 'salah') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(240, ctx.currentTime);
+          osc.frequency.setValueAtTime(190, ctx.currentTime + 0.14);
+          gain.gain.setValueAtTime(0.12, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.3);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.3);
+        } else {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(460, ctx.currentTime);
+          gain.gain.setValueAtTime(0.05, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.09);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.09);
+        }
+      } catch (e) {
+        // Mengabaikan error pembatasan audio browser
+      }
+    }
+
+    function toggleSuara() {
+      suaraAktif = !suaraAktif;
+      const iconEl = document.getElementById('sound-icon');
+      const labelEl = document.getElementById('sound-label');
+      if (suaraAktif) {
+        iconEl.textContent = '🔊';
+        labelEl.textContent = 'Suara Aktif';
+        bunyikanNada('klik');
+      } else {
+        iconEl.textContent = '🔇';
+        labelEl.textContent = 'Suara Bisu';
+      }
+    }
+
+    // =========================================================================
+    // 2. KONTROL TAMPILAN AWAL (LANDING SCREEN) & NAVIGASI 5 TAB
+    // =========================================================================
+    function mulaiAplikasi() {
+      bunyikanNada('benar');
+      document.getElementById('landing-screen').classList.add('hidden');
+      document.getElementById('main-app').classList.remove('hidden');
+      bukaTab('tujuan', true);
+    }
+
+    function kembaliKeHalamanAwal() {
+      bunyikanNada('klik');
+      document.getElementById('main-app').classList.add('hidden');
+      document.getElementById('landing-screen').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function bukaTab(namaTab, tanpaSuara) {
+      if (!tanpaSuara) bunyikanNada('klik');
+
+      const semuaTab = ['tujuan', 'materi', 'simulasi', 'kesimpulan', 'kuis'];
+      semuaTab.forEach(function(tab) {
+        const panel = document.getElementById('tab-' + tab);
+        const tombol = document.getElementById('nav-' + tab);
+
+        if (tab === namaTab) {
+          panel.classList.remove('hidden');
+          tombol.className = 'nav-btn flex-shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-bold transition-all bg-emerald-600 text-white shadow-md';
+        } else {
+          panel.classList.add('hidden');
+          if (tab === 'kuis') {
+            tombol.className = 'nav-btn flex-shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-bold transition-all bg-amber-100 text-amber-900 hover:bg-amber-200';
+          } else {
+            tombol.className = 'nav-btn flex-shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-bold transition-all bg-emerald-50 text-emerald-800 hover:bg-emerald-100';
+          }
+        }
+      });
+
+      // Jika Tab Isi Materi (3D) dibuka, inisialisasi / perbarui ukuran kanvas Three.js
+      if (namaTab === 'materi') {
+        requestAnimationFrame(function() {
+          if (!threeInitialized) {
+            initThreePlantScene();
+          }
+          resizeThreeCanvas();
+        });
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // 3. THREE.JS r128 — TUMBUHAN 3D INTERAKTIF (KHUSUS TAB ISI MATERI)
+    // =========================================================================
+    let threeInitialized = false;
+    let scene, camera, renderer, raycaster, mouseVector;
+    let plantRootGroup;
+    let interactiveMeshes = [];
+
+    // Kelompok mesh untuk masing-masing bagian tumbuhan
+    const partGroups = {
+      akar: null,
+      batang: null,
+      daun: null,
+      bunga: null,
+      buah: null
+    };
+
+    let selectedPart3D = 'semua';
+    let autoRotate3D = true;
+
+    // Variabel kontrol kamera orbit 360 derajat
+    let camTheta = 0.45;     // Sudut horizontal (radian)
+    let camPhi = 1.32;       // Sudut vertikal dari atas (radian)
+    let camRadius = 9.2;     // Jarak kamera ke pusat tumbuhan
+    const camTarget = new THREE.Vector3(0, 0.4, 0);
+
+    let isDragging3D = false;
+    let pointerDownPos = { x: 0, y: 0 };
+    let previousPointerPos = { x: 0, y: 0 };
+
+    // Data penjelasan fungsi 5 bagian tumbuhan
+    const dataPenjelasan3D = {
+      semua: {
+        ikon: '🌳',
+        badge: 'Struktur Lengkap Tumbuhan',
+        judul: '5 Bagian Utama Tumbuhan',
+        deskripsi: 'Tumbuhan tersusun atas lima bagian utama yang saling bekerja sama: <strong>Akar</strong> di dalam tanah, <strong>Batang</strong> yang tegak menopang, <strong>Daun</strong> hijau tempat memasak makanan, <strong>Bunga</strong> sebagai alat perkembangbiakan, serta <strong>Buah dan Biji</strong> sebagai calon tumbuhan baru.',
+        fakta: 'Coba klik langsung pada bagian <strong>akar di dalam kotak tanah transparan</strong>, <strong>batang</strong>, <strong>daun</strong>, <strong>bunga</strong>, atau <strong>buah &amp; biji</strong> pada model 3D di samping untuk melihat sorotan dan fungsinya!'
+      },
+      akar: {
+        ikon: '🌱',
+        badge: 'Bagian 1 • Di Dalam Tanah',
+        judul: 'Akar Tumbuhan',
+        deskripsi: 'Akar adalah bagian tumbuhan yang umumnya tumbuh di dalam tanah. Fungsi utamanya adalah <strong>menyerap air dan zat hara (mineral)</strong> dari dalam tanah serta memperkokoh berdirinya tumbuhan agar tidak mudah roboh saat tertiup angin.',
+        fakta: 'Pada beberapa tumbuhan seperti singkong dan wortel, akar juga berfungsi sebagai tempat menyimpan cadangan makanan.'
+      },
+      batang: {
+        ikon: '🎋',
+        badge: 'Bagian 2 • Penopang & Pengangkut',
+        judul: 'Batang Tumbuhan',
+        deskripsi: 'Batang berada di atas permukaan tanah dan berfungsi <strong>menyalurkan air serta zat hara</strong> dari akar menuju ke daun, menyalurkan hasil fotosintesis ke seluruh tubuh tumbuhan, serta menopang daun, bunga, dan buah.',
+        fakta: 'Di dalam batang terdapat pembuluh angkut (xilem dan floem) yang bekerja seperti pipa saluran air dan makanan.'
+      },
+      daun: {
+        ikon: '🌿',
+        badge: 'Bagian 3 • Dapur Tumbuhan',
+        judul: 'Daun Tumbuhan',
+        deskripsi: 'Daun umumnya berwarna hijau karena mengandung zat hijau daun (<strong>klorofil</strong>). Daun berfungsi sebagai tempat berlangsungnya <strong>fotosintesis</strong>, yaitu proses memasak makanan dengan bantuan energi cahaya matahari, air, dan karbon dioksida.',
+        fakta: 'Selain menghasilkan makanan bagi tumbuhan, daun juga mengeluarkan gas oksigen (O₂) yang kita hirup setiap hari!'
+      },
+      bunga: {
+        ikon: '🌸',
+        badge: 'Bagian 4 • Alat Perkembangbiakan',
+        judul: 'Bunga Tumbuhan',
+        deskripsi: 'Bunga memiliki warna cerah untuk menarik serangga membantu proses penyerbukan. Bunga berfungsi sebagai <strong>alat perkembangbiakan generatif</strong> pada tumbuhan berbiji karena memiliki benang sari dan putik.',
+        fakta: 'Setelah terjadi penyerbukan dan pembuahan pada bunga, bakal buah akan tumbuh membesar menjadi buah.'
+      },
+      buah: {
+        ikon: '🍎',
+        badge: 'Bagian 5 • Pelindung Calon Tumbuhan Baru',
+        judul: 'Buah dan Biji',
+        deskripsi: '<strong>Buah</strong> berfungsi melindungi biji di dalamnya serta menyimpan cadangan makanan. Sementara itu, <strong>biji</strong> merupakan hasil pembuahan yang menyimpan embrio sebagai <strong>calon individu tumbuhan baru</strong> jika ditanam.',
+        fakta: 'Perhatikan model 3D di samping: terdapat buah merah utuh dan polong buah terbuka yang memperlihatkan biji-biji keemasan di dalamnya!'
+      }
+    };
+
+    // Fungsi pembantu mendaftarkan seluruh mesh di dalam suatu grup agar bisa diklik (Raycasting)
+    function daftarkanMeshInteraktif(group, partKey) {
+      group.traverse(function(child) {
+        if (child.isMesh) {
+          child.userData.partKey = partKey;
+          // Menyimpan warna emissive asli untuk efek sorotan
+          if (child.material) {
+            child.material = child.material.clone();
+            child.userData.baseOpacity = child.material.opacity !== undefined ? child.material.opacity : 1;
+            child.userData.baseTransparent = child.material.transparent || false;
+          }
+          interactiveMeshes.push(child);
+        }
+      });
+    }
+
+    function initThreePlantScene() {
+      const container = document.getElementById('three-canvas-container');
+      if (!container) return;
+
+      scene = new THREE.Scene();
+
+      const width = container.clientWidth || 500;
+      const height = container.clientHeight || 400;
+
+      camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
+      updateCameraOrbitPosition();
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setSize(width, height);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      container.innerHTML = '';
+      container.appendChild(renderer.domElement);
+
+      raycaster = new THREE.Raycaster();
+      mouseVector = new THREE.Vector2();
+
+      // Pencahayaan Cerah Alami (Ambient + Directional Matahari + Hemisphere)
+      const hemiLight = new THREE.HemisphereLight(0xffffff, 0x3f6212, 0.85);
+      hemiLight.position.set(0, 10, 0);
+      scene.add(hemiLight);
+
+      const dirLight = new THREE.DirectionalLight(0xfffbeb, 0.95);
+      dirLight.position.set(5, 8, 6);
+      scene.add(dirLight);
+
+      const backLight = new THREE.DirectionalLight(0xdbeafe, 0.45);
+      backLight.position.set(-5, 4, -5);
+      scene.add(backLight);
+
+      // Grup Utama Tumbuhan 3D
+      plantRootGroup = new THREE.Group();
+      scene.add(plantRootGroup);
+
+      // ---------------------------------------------------------------------
+      // 1. BAGIAN AKAR (Cabang akar cokelat di dalam kotak tanah semi-transparan)
+      // ---------------------------------------------------------------------
+      const akarGroup = new THREE.Group();
+
+      // Kotak Tanah Semi-Transparan di bagian bawah
+      const soilGeo = new THREE.BoxGeometry(3.4, 1.85, 3.4);
+      const soilMat = new THREE.MeshPhongMaterial({
+        color: 0x78350f,
+        transparent: true,
+        opacity: 0.34,
+        depthWrite: false
+      });
+      const soilBox = new THREE.Mesh(soilGeo, soilMat);
+      soilBox.position.set(0, -1.65, 0);
+      akarGroup.add(soilBox);
+
+      // Garis tepi kotak tanah agar batas tanah terlihat jelas
+      const soilEdges = new THREE.EdgesGeometry(soilGeo);
+      const soilLine = new THREE.LineSegments(
+        soilEdges,
+        new THREE.LineBasicMaterial({ color: 0x92400e, transparent: true, opacity: 0.55 })
+      );
+      soilLine.position.copy(soilBox.position);
+      akarGroup.add(soilLine);
+
+      // Lapisan tipis rumput hijau di permukaan atas kotak tanah
+      const grassGeo = new THREE.BoxGeometry(3.44, 0.14, 3.44);
+      const grassMat = new THREE.MeshPhongMaterial({
+        color: 0x65a30d,
+        transparent: true,
+        opacity: 0.65
+      });
+      const grassTop = new THREE.Mesh(grassGeo, grassMat);
+      grassTop.position.set(0, -0.7, 0);
+      akarGroup.add(grassTop);
+
+      // Akar Tunggang Utama (di dalam kotak tanah)
+      const rootMat = new THREE.MeshPhongMaterial({ color: 0xd97706, shininess: 25 });
+      const tapRootGeo = new THREE.CylinderGeometry(0.18, 0.04, 1.55, 12);
+      const tapRoot = new THREE.Mesh(tapRootGeo, rootMat);
+      tapRoot.position.set(0, -1.52, 0);
+      akarGroup.add(tapRoot);
+
+      // 6 Cabang Akar Menyebar 360 derajat
+      const sudutAkar = [0, 1.05, 2.1, 3.15, 4.2, 5.25];
+      sudutAkar.forEach(function(angle, idx) {
+        const panjang = idx % 2 === 0 ? 1.15 : 0.95;
+        const cabangGeo = new THREE.CylinderGeometry(0.08, 0.02, panjang, 10);
+        const cabang = new THREE.Mesh(cabangGeo, rootMat);
+
+        const yPos = -1.15 - (idx % 3) * 0.25;
+        cabang.position.set(
+          Math.cos(angle) * 0.42,
+          yPos,
+          Math.sin(angle) * 0.42
+        );
+        cabang.rotation.z = -Math.cos(angle) * 0.78;
+        cabang.rotation.x = Math.sin(angle) * 0.78;
+        akarGroup.add(cabang);
+      });
+
+      partGroups.akar = akarGroup;
+      plantRootGroup.add(akarGroup);
+      daftarkanMeshInteraktif(akarGroup, 'akar');
+
+      // ---------------------------------------------------------------------
+      // 2. BAGIAN BATANG (Silinder batang hijau tegak beserta cabang)
+      // ---------------------------------------------------------------------
+      const batangGroup = new THREE.Group();
+      const stemMat = new THREE.MeshPhongMaterial({ color: 0x15803d, shininess: 35 });
+
+      // Batang utama tegak
+      const mainStemGeo = new THREE.CylinderGeometry(0.13, 0.21, 3.35, 16);
+      const mainStem = new THREE.Mesh(mainStemGeo, stemMat);
+      mainStem.position.set(0, 0.98, 0);
+      batangGroup.add(mainStem);
+
+      // Cabang kanan untuk buah
+      const branchRightGeo = new THREE.CylinderGeometry(0.055, 0.085, 1.1, 12);
+      const branchRight = new THREE.Mesh(branchRightGeo, stemMat);
+      branchRight.position.set(0.45, 1.35, 0.12);
+      branchRight.rotation.z = -0.75;
+      branchRight.rotation.y = 0.25;
+      batangGroup.add(branchRight);
+
+      // Cabang kiri untuk polong biji
+      const branchLeftGeo = new THREE.CylinderGeometry(0.05, 0.08, 0.95, 12);
+      const branchLeft = new THREE.Mesh(branchLeftGeo, stemMat);
+      branchLeft.position.set(-0.42, 1.65, -0.1);
+      branchLeft.rotation.z = 0.75;
+      branchLeft.rotation.y = 0.2;
+      batangGroup.add(branchLeft);
+
+      partGroups.batang = batangGroup;
+      plantRootGroup.add(batangGroup);
+      daftarkanMeshInteraktif(batangGroup, 'batang');
+
+      // ---------------------------------------------------------------------
+      // 3. BAGIAN DAUN (Beberapa helai daun hijau di sisi kanan & kiri batang)
+      // ---------------------------------------------------------------------
+      const daunGroup = new THREE.Group();
+      const leafMat1 = new THREE.MeshPhongMaterial({ color: 0x22c55e, shininess: 45 });
+      const leafMat2 = new THREE.MeshPhongMaterial({ color: 0x16a34a, shininess: 45 });
+      const veinMat = new THREE.MeshPhongMaterial({ color: 0x86efac });
+
+      function buatHelaiDaun(x, y, z, rotY, tiltZ, scaleSize, mat) {
+        const singleLeaf = new THREE.Group();
+        // Helai daun pipih melebar
+        const bladeGeo = new THREE.SphereGeometry(0.62, 16, 12);
+        const blade = new THREE.Mesh(bladeGeo, mat);
+        blade.scale.set(1.25, 0.09, 0.58);
+        blade.position.set(0.65, 0, 0);
+        singleLeaf.add(blade);
+
+        // Tulang tengah daun
+        const veinGeo = new THREE.CylinderGeometry(0.018, 0.028, 1.15, 8);
+        const vein = new THREE.Mesh(veinGeo, veinMat);
+        vein.rotation.z = Math.PI / 2;
+        vein.position.set(0.62, 0.03, 0);
+        singleLeaf.add(vein);
+
+        singleLeaf.position.set(x, y, z);
+        singleLeaf.rotation.y = rotY;
+        singleLeaf.rotation.z = tiltZ;
+        singleLeaf.scale.setScalar(scaleSize);
+        return singleLeaf;
+      }
+
+      // 5 Helai daun mengelilingi batang pada ketinggian bertingkat
+      daunGroup.add(buatHelaiDaun(0.1, 0.25, 0.05, 0.15, 0.28, 1.05, leafMat1));
+      daunGroup.add(buatHelaiDaun(-0.1, 0.65, 0.08, Math.PI - 0.25, 0.25, 1.0, leafMat2));
+      daunGroup.add(buatHelaiDaun(0.05, 1.05, -0.1, -1.2, 0.3, 0.95, leafMat1));
+      daunGroup.add(buatHelaiDaun(-0.05, 1.95, 0.1, Math.PI + 0.55, 0.22, 0.9, leafMat2));
+      daunGroup.add(buatHelaiDaun(0.08, 2.2, -0.05, 0.65, 0.25, 0.85, leafMat1));
+
+      partGroups.daun = daunGroup;
+      plantRootGroup.add(daunGroup);
+      daftarkanMeshInteraktif(daunGroup, 'daun');
+
+      // ---------------------------------------------------------------------
+      // 4. BAGIAN BUNGA (Kelopak bunga cerah + putik & benang sari di puncak)
+      // ---------------------------------------------------------------------
+      const bungaGroup = new THREE.Group();
+      bungaGroup.position.set(0, 2.75, 0);
+
+      // Dasar kelopak hijau (receptacle)
+      const calyxGeo = new THREE.ConeGeometry(0.28, 0.32, 12);
+      const calyx = new THREE.Mesh(calyxGeo, stemMat);
+      calyx.rotation.x = Math.PI;
+      calyx.position.set(0, -0.12, 0);
+      bungaGroup.add(calyx);
+
+      // Putik tengah bunga berwarna kuning keemasan
+      const pistilGeo = new THREE.SphereGeometry(0.32, 18, 18);
+      const pistilMat = new THREE.MeshPhongMaterial({ color: 0xfacc15, shininess: 60 });
+      const pistil = new THREE.Mesh(pistilGeo, pistilMat);
+      pistil.scale.set(1, 0.72, 1);
+      pistil.position.set(0, 0.06, 0);
+      bungaGroup.add(pistil);
+
+      // 8 Kelopak Bunga Cerah Melingkar
+      const petalMat = new THREE.MeshPhongMaterial({ color: 0xfb923c, shininess: 50 });
+      const jumlahKelopak = 8;
+      for (let i = 0; i < jumlahKelopak; i++) {
+        const angle = (i / jumlahKelopak) * Math.PI * 2;
+        const petalGeo = new THREE.SphereGeometry(0.34, 14, 12);
+        const petal = new THREE.Mesh(petalGeo, petalMat);
+        petal.scale.set(1.25, 0.16, 0.65);
+
+        const radiusKelopak = 0.52;
+        petal.position.set(
+          Math.cos(angle) * radiusKelopak,
+          0.04,
+          Math.sin(angle) * radiusKelopak
+        );
+        petal.rotation.y = -angle;
+        petal.rotation.z = 0.18;
+        bungaGroup.add(petal);
+      }
+
+      // Benang sari kecil mengelilingi putik
+      const stamenMat = new THREE.MeshPhongMaterial({ color: 0xfef08a });
+      for (let s = 0; s < 6; s++) {
+        const sAngle = (s / 6) * Math.PI * 2;
+        const stamenGeo = new THREE.SphereGeometry(0.055, 8, 8);
+        const stamen = new THREE.Mesh(stamenGeo, stamenMat);
+        stamen.position.set(Math.cos(sAngle) * 0.26, 0.22, Math.sin(sAngle) * 0.26);
+        bungaGroup.add(stamen);
+      }
+
+      partGroups.bunga = bungaGroup;
+      plantRootGroup.add(bungaGroup);
+      daftarkanMeshInteraktif(bungaGroup, 'bunga');
+
+      // ---------------------------------------------------------------------
+      // 5. BAGIAN BUAH & BIJI (Buah merah menggantung + belahan buah berbiji)
+      // ---------------------------------------------------------------------
+      const buahGroup = new THREE.Group();
+
+      // Buah 1: Buah Merah Matang Menggantung di Cabang Kanan
+      const fruitMat = new THREE.MeshPhongMaterial({ color: 0xef4444, shininess: 75 });
+      const fruitGeo = new THREE.SphereGeometry(0.33, 20, 20);
+      const fruitMesh = new THREE.Mesh(fruitGeo, fruitMat);
+      fruitMesh.scale.set(1, 0.92, 1);
+      fruitMesh.position.set(0.84, 1.48, 0.22);
+      buahGroup.add(fruitMesh);
+
+      // Tangkai kecil buah
+      const fruitStemGeo = new THREE.CylinderGeometry(0.025, 0.025, 0.22, 8);
+      const fruitStem = new THREE.Mesh(fruitStemGeo, stemMat);
+      fruitStem.position.set(0.82, 1.82, 0.21);
+      buahGroup.add(fruitStem);
+
+      // Buah 2: Polong / Belahan Buah Terbuka di Cabang Kiri yang Memperlihatkan Biji
+      const podGeo = new THREE.SphereGeometry(0.28, 16, 16);
+      const podMat = new THREE.MeshPhongMaterial({ color: 0xf97316, shininess: 50 });
+      const podMesh = new THREE.Mesh(podGeo, podMat);
+      podMesh.scale.set(1.15, 0.75, 0.55);
+      podMesh.position.set(-0.78, 1.85, -0.15);
+      buahGroup.add(podMesh);
+
+      // 3 Biji Keemasan di dalam belahan buah
+      const seedMat = new THREE.MeshPhongMaterial({ color: 0xfef08a, shininess: 80 });
+      const posisiBiji = [-0.88, -0.78, -0.68];
+      posisiBiji.forEach(function(bx) {
+        const seedGeo = new THREE.SphereGeometry(0.065, 10, 10);
+        const seed = new THREE.Mesh(seedGeo, seedMat);
+        seed.scale.set(1, 1.3, 1);
+        seed.position.set(bx, 1.85, 0.01);
+        buahGroup.add(seed);
+      });
+
+      partGroups.buah = buahGroup;
+      plantRootGroup.add(buahGroup);
+      daftarkanMeshInteraktif(buahGroup, 'buah');
+
+      // Mendaftarkan event listener Mouse & Sentuhan pada Kanvas 3D
+      pasangKontrolInteraksi3D(renderer.domElement);
+      window.addEventListener('resize', resizeThreeCanvas);
+
+      threeInitialized = true;
+      animateThreeLoop();
+    }
+
+    function updateCameraOrbitPosition() {
+      if (!camera) return;
+      camera.position.x = camTarget.x + camRadius * Math.sin(camPhi) * Math.sin(camTheta);
+      camera.position.y = camTarget.y + camRadius * Math.cos(camPhi);
+      camera.position.z = camTarget.z + camRadius * Math.sin(camPhi) * Math.cos(camTheta);
+      camera.lookAt(camTarget);
+    }
+
+    function resizeThreeCanvas() {
+      if (!renderer || !camera) return;
+      const container = document.getElementById('three-canvas-container');
+      if (!container) return;
+      const width = container.clientWidth;
+      const height = container.clientHeight;
+      if (width > 0 && height > 0) {
+        camera.aspect = width / height;
+        camera.updateProjectionMatrix();
+        renderer.setSize(width, height);
+      }
+    }
+
+    function pasangKontrolInteraksi3D(domElement) {
+      // Mouse Down
+      domElement.addEventListener('mousedown', function(e) {
+        isDragging3D = true;
+        pointerDownPos = { x: e.clientX, y: e.clientY };
+        previousPointerPos = { x: e.clientX, y: e.clientY };
+      });
+
+      // Mouse Move
+      window.addEventListener('mousemove', function(e) {
+        if (!isDragging3D) return;
+        const deltaX = e.clientX - previousPointerPos.x;
+        const deltaY = e.clientY - previousPointerPos.y;
+        previousPointerPos = { x: e.clientX, y: e.clientY };
+
+        camTheta -= deltaX * 0.01;
+        camPhi = Math.max(0.35, Math.min(2.45, camPhi - deltaY * 0.01));
+        updateCameraOrbitPosition();
+      });
+
+      // Mouse Up + Deteksi Klik Raycasting
+      window.addEventListener('mouseup', function(e) {
+        if (!isDragging3D) return;
+        isDragging3D = false;
+
+        const jarakGeser = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+        if (jarakGeser < 6 && e.target === domElement) {
+          deteksiKlikObjek3D(e.clientX, e.clientY, domElement);
+        }
+      });
+
+      // Zoom Roda Mouse
+      domElement.addEventListener('wheel', function(e) {
+        e.preventDefault();
+        ubahZoom3D(e.deltaY > 0 ? 0.6 : -0.6);
+      }, { passive: false });
+
+      // Touch Start (Layar Sentuh HP/Tablet)
+      domElement.addEventListener('touchstart', function(e) {
+        if (e.touches.length === 1) {
+          isDragging3D = true;
+          const t = e.touches[0];
+          pointerDownPos = { x: t.clientX, y: t.clientY };
+          previousPointerPos = { x: t.clientX, y: t.clientY };
+        }
+      }, { passive: true });
+
+      // Touch Move
+      domElement.addEventListener('touchmove', function(e) {
+        if (!isDragging3D || e.touches.length !== 1) return;
+        e.preventDefault();
+        const t = e.touches[0];
+        const deltaX = t.clientX - previousPointerPos.x;
+        const deltaY = t.clientY - previousPointerPos.y;
+        previousPointerPos = { x: t.clientX, y: t.clientY };
+
+        camTheta -= deltaX * 0.012;
+        camPhi = Math.max(0.35, Math.min(2.45, camPhi - deltaY * 0.012));
+        updateCameraOrbitPosition();
+      }, { passive: false });
+
+      // Touch End + Deteksi Tap Raycasting
+      domElement.addEventListener('touchend', function(e) {
+        if (!isDragging3D) return;
+        isDragging3D = false;
+        if (e.changedTouches && e.changedTouches.length > 0) {
+          const t = e.changedTouches[0];
+          const jarakTap = Math.hypot(t.clientX - pointerDownPos.x, t.clientY - pointerDownPos.y);
+          if (jarakTap < 10) {
+            deteksiKlikObjek3D(t.clientX, t.clientY, domElement);
+          }
+        }
+      });
+    }
+
+    function deteksiKlikObjek3D(clientX, clientY, domElement) {
+      if (!raycaster || !camera) return;
+      const rect = domElement.getBoundingClientRect();
+      mouseVector.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+      mouseVector.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+
+      raycaster.setFromCamera(mouseVector, camera);
+      const intersects = raycaster.intersectObjects(interactiveMeshes, false);
+
+      if (intersects.length > 0) {
+        const hitPart = intersects[0].object.userData.partKey;
+        if (hitPart) {
+          pilihBagian3D(hitPart);
+        }
+      }
+    }
+
+    function pilihBagian3D(partKey) {
+      bunyikanNada('klik');
+      selectedPart3D = partKey;
+
+      // 1. Perbarui gaya tombol pemilih bagian tumbuhan
+      const daftarTombol = ['semua', 'akar', 'batang', 'daun', 'bunga', 'buah'];
+      daftarTombol.forEach(function(key) {
+        const btn = document.getElementById('btn-3d-' + key);
+        if (!btn) return;
+        if (key === partKey) {
+          btn.className = 'btn-3d-part px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold bg-emerald-600 text-white shadow transition';
+        } else {
+          btn.className = 'btn-3d-part px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-emerald-50 text-emerald-900 hover:bg-emerald-100 border border-emerald-200 transition';
+        }
+      });
+
+      // 2. Sorot bagian 3D yang dipilih dan redupkan sementara bagian lainnya
+      Object.keys(partGroups).forEach(function(key) {
+        const group = partGroups[key];
+        if (!group) return;
+
+        group.scale.setScalar(1);
+        group.traverse(function(child) {
+          if (child.isMesh && child.material) {
+            if (partKey === 'semua') {
+              child.material.emissive.setHex(0x000000);
+              child.material.opacity = child.userData.baseOpacity;
+              child.material.transparent = child.userData.baseTransparent;
+            } else if (key === partKey) {
+              child.material.emissive.setHex(0x365314);
+              child.material.opacity = child.userData.baseOpacity;
+              child.material.transparent = child.userData.baseTransparent;
+            } else {
+              child.material.emissive.setHex(0x000000);
+              child.material.transparent = true;
+              child.material.opacity = Math.min(child.userData.baseOpacity, 0.35);
+            }
+          }
+        });
+      });
+
+      // 3. Perbarui panel penjelasan di samping kanvas 3D
+      const info = dataPenjelasan3D[partKey];
+      if (info) {
+        document.getElementById('materi-3d-icon').textContent = info.ikon;
+        document.getElementById('materi-3d-badge').textContent = info.badge;
+        document.getElementById('materi-3d-judul').textContent = info.judul;
+        document.getElementById('materi-3d-deskripsi').innerHTML = info.deskripsi;
+        document.getElementById('materi-3d-fakta').innerHTML = info.fakta;
+      }
+    }
+
+    function ubahZoom3D(delta) {
+      bunyikanNada('klik');
+      camRadius = Math.max(4.8, Math.min(14.5, camRadius + delta));
+      updateCameraOrbitPosition();
+    }
+
+    function toggleAutoRotate3D() {
+      bunyikanNada('klik');
+      autoRotate3D = !autoRotate3D;
+      const btn = document.getElementById('btn-auto-rotate');
+      if (autoRotate3D) {
+        btn.textContent = '🔄 Auto-Putar: Aktif';
+        btn.className = 'px-3 py-1.5 rounded-xl bg-sky-600 text-white text-xs font-bold shadow-sm transition';
+      } else {
+        btn.textContent = '⏸️ Auto-Putar: Mati';
+        btn.className = 'px-3 py-1.5 rounded-xl bg-slate-200 text-slate-800 text-xs font-bold transition';
+      }
+    }
+
+    function resetKamera3D() {
+      bunyikanNada('klik');
+      camTheta = 0.45;
+      camPhi = 1.32;
+      camRadius = 9.2;
+      updateCameraOrbitPosition();
+      pilihBagian3D('semua');
+    }
+
+    function animateThreeLoop() {
+      requestAnimationFrame(animateThreeLoop);
+      if (!renderer || !scene || !camera) return;
+
+      // Auto-putar halus jika aktif dan pengguna tidak sedang menyeret kanvas
+      if (autoRotate3D && !isDragging3D) {
+        camTheta += 0.0055;
+        updateCameraOrbitPosition();
+      }
+
+      // Animasi denyut lembut pada bagian tumbuhan 3D yang sedang dipilih
+      if (selectedPart3D !== 'semua' && partGroups[selectedPart3D]) {
+        const pulse = 1 + Math.sin(Date.now() * 0.005) * 0.035;
+        partGroups[selectedPart3D].scale.setScalar(pulse);
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    // =========================================================================
+    // 4. SIMULASI DIGITAL 2D (TAHAP PERTUMBUHAN & EKSPERIMEN TRUE / FALSE)
+    // =========================================================================
+    let tahapPertumbuhanAktif = 1;
+    let punyaAir = true;
+    let punyaCahaya = true;
+    let punyaNutrisi = true;
+    let intervalAnimasiOtomatis = null;
+
+    const infoTahapPertumbuhan = {
+      1: {
+        badge: 'Fase Saat Ini: Tahap 1 — Biji',
+        ikon: '🫘',
+        judul: 'Tahap 1: Biji di Dalam Tanah',
+        deskripsi: 'Biji ditanam di dalam tanah yang subur. Dengan bantuan air dan suhu yang hangat, kulit biji melunak dan bersiap menumbuhkan akar pertama.'
+      },
+      2: {
+        badge: 'Fase Saat Ini: Tahap 2 — Kecambah',
+        ikon: '🌱',
+        judul: 'Tahap 2: Berkecambah (Muncul Akar & Tunas)',
+        deskripsi: 'Akar mulai tumbuh menembus ke dalam tanah untuk mencari air, sementara tunas batang dan dua helai daun kecil mulai muncul ke permukaan tanah.'
+      },
+      3: {
+        badge: 'Fase Saat Ini: Tahap 3 — Tumbuhan Muda',
+        ikon: '🌿',
+        judul: 'Tahap 3: Tumbuhan Muda Tumbuh Subur',
+        deskripsi: 'Batang bertambah tinggi dan kokoh, akar semakin bercabang kuat, dan daun melebar hijau untuk melakukan proses fotosintesis.'
+      },
+      4: {
+        badge: 'Fase Saat Ini: Tahap 4 — Tumbuhan Dewasa',
+        ikon: '🌻',
+        judul: 'Tahap 4: Tumbuhan Dewasa Berbunga & Berbuah',
+        deskripsi: 'Tumbuhan mencapai ukuran maksimal, menghasilkan bunga yang indah, lalu membentuk buah matang yang menyimpan biji sebagai calon tanaman baru!'
+      }
+    };
+
+    function aturTahapPertumbuhan(nomorTahap, dariOtomatis) {
+      if (!dariOtomatis) {
+        bunyikanNada('klik');
+        if (intervalAnimasiOtomatis) {
+          clearInterval(intervalAnimasiOtomatis);
+          intervalAnimasiOtomatis = null;
+          document.getElementById('label-auto-grow').textContent = 'Putar Animasi Tumbuh Otomatis';
+        }
+      }
+
+      tahapPertumbuhanAktif = nomorTahap;
+
+      const plantContainer = document.getElementById('plant-visual-container');
+      plantContainer.classList.remove('plant-wilted');
+      plantContainer.classList.add('plant-healthy');
+      document.getElementById('sim-oxygen-group').style.display = 'none';
+
+      document.getElementById('stage-1-seed').style.display = (nomorTahap === 1) ? 'block' : 'none';
+      document.getElementById('stage-2-sprout').style.display = (nomorTahap === 2) ? 'block' : 'none';
+      document.getElementById('stage-3-young').style.display = (nomorTahap === 3) ? 'block' : 'none';
+      document.getElementById('stage-4-adult').style.display = (nomorTahap === 4) ? 'block' : 'none';
+
+      for (let i = 1; i <= 4; i++) {
+        const btn = document.getElementById('btn-tahap-' + i);
+        if (i === nomorTahap) {
+          btn.className = 'tahap-btn p-3 rounded-2xl text-left font-bold text-xs sm:text-sm bg-emerald-600 text-white shadow transition';
+        } else {
+          btn.className = 'tahap-btn p-3 rounded-2xl text-left font-bold text-xs sm:text-sm bg-white text-slate-700 hover:bg-emerald-100 border border-slate-200 transition';
+        }
+      }
+
+      const data = infoTahapPertumbuhan[nomorTahap];
+      document.getElementById('sim-stage-badge').textContent = data.badge;
+      const feedbackBox = document.getElementById('sim-feedback-box');
+      feedbackBox.className = 'p-5 rounded-2xl bg-emerald-50 border-2 border-emerald-300 transition-all';
+      document.getElementById('sim-feedback-icon').textContent = data.ikon;
+      document.getElementById('sim-feedback-title').textContent = data.judul;
+      document.getElementById('sim-feedback-desc').textContent = data.deskripsi;
+    }
+
+    function putarAnimasiPertumbuhan() {
+      bunyikanNada('klik');
+      if (intervalAnimasiOtomatis) {
+        clearInterval(intervalAnimasiOtomatis);
+        intervalAnimasiOtomatis = null;
+        document.getElementById('label-auto-grow').textContent = 'Putar Animasi Tumbuh Otomatis';
+        return;
+      }
+
+      document.getElementById('label-auto-grow').textContent = '⏸️ Hentikan Animasi';
+      let langkah = 1;
+      aturTahapPertumbuhan(langkah, true);
+
+      intervalAnimasiOtomatis = setInterval(function() {
+        langkah++;
+        if (langkah > 4) {
+          clearInterval(intervalAnimasiOtomatis);
+          intervalAnimasiOtomatis = null;
+          document.getElementById('label-auto-grow').textContent = 'Putar Animasi Tumbuh Otomatis';
+          bunyikanNada('benar');
+        } else {
+          aturTahapPertumbuhan(langkah, true);
+        }
+      }, 1400);
+    }
+
+    function ubahFaktor(namaFaktor) {
+      bunyikanNada('klik');
+      if (namaFaktor === 'air') {
+        punyaAir = !punyaAir;
+        perbaruiTampilanSaklar('air', punyaAir);
+        document.getElementById('sim-water-group').style.opacity = punyaAir ? '1' : '0';
+      } else if (namaFaktor === 'cahaya') {
+        punyaCahaya = !punyaCahaya;
+        perbaruiTampilanSaklar('cahaya', punyaCahaya);
+        document.getElementById('sim-sun-group').style.opacity = punyaCahaya ? '1' : '0.15';
+        document.getElementById('sim-dark-cloud').style.opacity = punyaCahaya ? '0' : '0.95';
+      } else if (namaFaktor === 'nutrisi') {
+        punyaNutrisi = !punyaNutrisi;
+        perbaruiTampilanSaklar('nutrisi', punyaNutrisi);
+        document.getElementById('sim-nutrient-group').style.opacity = punyaNutrisi ? '1' : '0';
+      }
+    }
+
+    function perbaruiTampilanSaklar(idFaktor, statusBoolean) {
+      const tombol = document.getElementById('toggle-' + idFaktor);
+      const badge = document.getElementById('status-' + idFaktor);
+
+      if (statusBoolean === true) {
+        tombol.className = 'w-full flex items-center justify-between p-3.5 rounded-2xl bg-white border-2 border-emerald-400 shadow-sm transition active:scale-[0.99]';
+        badge.className = 'px-3 py-1 rounded-xl text-xs font-extrabold bg-emerald-100 text-emerald-800';
+        badge.textContent = 'AKTIF (True)';
+      } else {
+        tombol.className = 'w-full flex items-center justify-between p-3.5 rounded-2xl bg-rose-50/70 border-2 border-rose-300 shadow-sm transition active:scale-[0.99]';
+        badge.className = 'px-3 py-1 rounded-xl text-xs font-extrabold bg-rose-100 text-rose-800';
+        badge.textContent = 'MATI (False)';
+      }
+    }
+
+    // Logika IF-ELSE Eksperimen Merawat Tumbuhan
+    function cekHasilPertumbuhan() {
+      const plantContainer = document.getElementById('plant-visual-container');
+      const feedbackBox = document.getElementById('sim-feedback-box');
+      const feedbackIcon = document.getElementById('sim-feedback-icon');
+      const feedbackTitle = document.getElementById('sim-feedback-title');
+      const feedbackDesc = document.getElementById('sim-feedback-desc');
+      const stageBadge = document.getElementById('sim-stage-badge');
+      const oxygenGroup = document.getElementById('sim-oxygen-group');
+
+      // IF: Ketiga faktor bernilai TRUE
+      if (punyaAir === true && punyaCahaya === true && punyaNutrisi === true) {
+        aturTahapPertumbuhan(4, true);
+        plantContainer.classList.remove('plant-wilted');
+        plantContainer.classList.add('plant-healthy');
+        oxygenGroup.style.display = 'block';
+
+        stageBadge.textContent = 'Hasil Eksperimen: Tumbuh Subur & Menghasilkan Oksigen (O₂) 🌸';
+        feedbackBox.className = 'p-5 rounded-2xl bg-emerald-100 border-2 border-emerald-500 transition-all';
+        feedbackIcon.textContent = '🎉';
+        feedbackTitle.textContent = 'Berhasil! Tumbuhan Subur, Berbunga, dan Mengeluarkan Oksigen (O₂)!';
+        feedbackDesc.textContent = 'Karena Air (True), Cahaya Matahari (True), dan Nutrisi/Pupuk (True) terpenuhi seluruhnya, tumbuhan melakukan fotosintesis dengan optimal hingga berbunga, berbuah, dan melepaskan gelembung oksigen.';
+        bunyikanNada('benar');
+      } else {
+        // ELSE: Minimal satu faktor bernilai FALSE
+        if (tahapPertumbuhanAktif === 1) {
+          aturTahapPertumbuhan(3, true);
+        }
+        plantContainer.classList.remove('plant-healthy');
+        plantContainer.classList.add('plant-wilted');
+        oxygenGroup.style.display = 'none';
+
+        const faktorKurang = [];
+        if (!punyaAir) faktorKurang.push('Air');
+        if (!punyaCahaya) faktorKurang.push('Cahaya Matahari');
+        if (!punyaNutrisi) faktorKurang.push('Nutrisi / Pupuk');
+
+        stageBadge.textContent = 'Hasil Eksperimen: Pertumbuhan Terhambat / Layu ⚠️';
+        feedbackBox.className = 'p-5 rounded-2xl bg-rose-50 border-2 border-rose-400 transition-all';
+        feedbackIcon.textContent = '🥀';
+        feedbackTitle.textContent = 'Tumbuhan Layu dan Pertumbuhannya Terhambat!';
+        feedbackDesc.innerHTML = 'Faktor yang kurang: <strong>' + faktorKurang.join(', ') + '</strong>. Tanpa kebutuhan yang lengkap, proses fotosintesis terganggu sehingga daun layu menguning dan tidak menghasilkan oksigen.';
+        bunyikanNada('salah');
+      }
+    }
+
+    // =========================================================================
+    // 5. QUIZ INTERAKTIF (10 SOAL PILIHAN GANDA)
+    // =========================================================================
+    const daftarSoalKuis = [
+      {
+        pertanyaan: '1. Bagian tumbuhan yang umumnya berada di dalam tanah dan berfungsi menyerap air serta zat hara adalah...',
+        pilihan: ['Daun', 'Akar', 'Bunga', 'Buah'],
+        kunci: 1,
+        penjelasan: 'Akar berfungsi menyerap air dan zat hara (mineral) dari dalam tanah serta memperkokoh berdirinya tumbuhan.'
+      },
+      {
+        pertanyaan: '2. Proses memasak makanan pada tumbuhan (fotosintesis) berlangsung di bagian...',
+        pilihan: ['Akar', 'Batang', 'Daun', 'Biji'],
+        kunci: 2,
+        penjelasan: 'Daun memiliki klorofil (zat hijau daun) yang menangkap cahaya matahari untuk melakukan fotosintesis.'
+      },
+      {
+        pertanyaan: '3. Urutan tahapan pertumbuhan tumbuhan berbiji yang benar adalah...',
+        pilihan: [
+          'Biji ➔ Kecambah ➔ Tumbuhan Muda ➔ Tumbuhan Dewasa',
+          'Kecambah ➔ Biji ➔ Tumbuhan Dewasa ➔ Tumbuhan Muda',
+          'Tumbuhan Muda ➔ Biji ➔ Kecambah ➔ Tumbuhan Dewasa',
+          'Biji ➔ Tumbuhan Dewasa ➔ Kecambah ➔ Tumbuhan Muda'
+        ],
+        kunci: 0,
+        penjelasan: 'Pertumbuhan dimulai dari biji, berkecambah, menjadi tumbuhan muda, hingga dewasa berbunga dan berbuah.'
+      },
+      {
+        pertanyaan: '4. Bagian tumbuhan yang berfungsi sebagai alat perkembangbiakan dan setelah penyerbukan berkembang menjadi buah adalah...',
+        pilihan: ['Batang', 'Akar', 'Bunga', 'Ranting'],
+        kunci: 2,
+        penjelasan: 'Bunga memiliki putik dan benang sari sebagai alat perkembangbiakan tumbuhan berbiji.'
+      },
+      {
+        pertanyaan: '5. Apa fungsi utama batang pada tubuh tumbuhan?',
+        pilihan: [
+          'Menyerap air dari dalam tanah',
+          'Menyalurkan air dan zat hara dari akar ke daun serta menopang tumbuhan',
+          'Tempat menyimpan cadangan biji baru',
+          'Menyerap karbon dioksida di dalam tanah'
+        ],
+        kunci: 1,
+        penjelasan: 'Batang menyalurkan air dan mineral dari akar ke daun serta menopang daun, bunga, dan buah.'
+      },
+      {
+        pertanyaan: '6. Bagian yang terdapat di dalam buah dan merupakan calon individu tumbuhan baru jika ditanam adalah...',
+        pilihan: ['Tangkai', 'Kulit buah', 'Biji', 'Kelopak'],
+        kunci: 2,
+        penjelasan: 'Biji menyimpan calon tumbuhan baru (embrio) beserta cadangan makanan awal.'
+      },
+      {
+        pertanyaan: '7. Tiga faktor utama yang dibutuhkan tumbuhan agar tumbuh subur dan menghasilkan oksigen adalah...',
+        pilihan: [
+          'Air, cahaya matahari, dan nutrisi tanah',
+          'Batu kerikil, plastik, dan angin kencang',
+          'Ruang gelap, air garam, dan pasir kering',
+          'Es batu, asap kendaraan, dan tanah liat'
+        ],
+        kunci: 0,
+        penjelasan: 'Air, cahaya matahari, dan nutrisi tanah merupakan syarat utama agar tumbuhan dapat berfotosintesis dan tumbuh subur.'
+      },
+      {
+        pertanyaan: '8. Apa yang terjadi apabila tumbuhan tidak disiram air dan tidak mendapat cahaya matahari?',
+        pilihan: [
+          'Tumbuhan langsung berbunga lebat',
+          'Tumbuhan menjadi layu, menguning, dan pertumbuhannya terhambat',
+          'Akar tumbuhan tumbuh ke atas langit',
+          'Buah tumbuh semakin besar dan manis'
+        ],
+        kunci: 1,
+        penjelasan: 'Tanpa air dan cahaya matahari, fotosintesis terhenti sehingga tumbuhan layu dan menguning.'
+      },
+      {
+        pertanyaan: '9. Zat hijau daun yang membantu tumbuhan menangkap energi cahaya matahari saat fotosintesis disebut...',
+        pilihan: ['Klorofil', 'Oksigen', 'Karbon dioksida', 'Pupuk kompos'],
+        kunci: 0,
+        penjelasan: 'Klorofil adalah zat hijau daun yang berperan penting menyerap cahaya matahari.'
+      },
+      {
+        pertanyaan: '10. Pada tahap perkecambahan, bagian tumbuhan yang pertama kali tumbuh menembus ke dalam tanah adalah...',
+        pilihan: ['Bunga', 'Buah', 'Akar pertama', 'Mahkota bunga'],
+        kunci: 2,
+        penjelasan: 'Saat biji berkecambah, akar pertama (radikula) tumbuh ke bawah untuk menyerap air dari tanah.'
+      }
+    ];
+
+    let indeksSoalSaatIni = 0;
+    let skorKuis = 0;
+    let jumlahBenar = 0;
+    let sudahMenjawabSoalIni = false;
+
+    function tampilkanSoalKuis() {
+      sudahMenjawabSoalIni = false;
+      const soal = daftarSoalKuis[indeksSoalSaatIni];
+
+      document.getElementById('quiz-progress-text').textContent = 'Soal ' + (indeksSoalSaatIni + 1) + ' dari ' + daftarSoalKuis.length;
+      document.getElementById('quiz-score-badge').textContent = '⭐ Skor Langsung: ' + skorKuis;
+      document.getElementById('quiz-progress-bar').style.width = (((indeksSoalSaatIni + 1) / daftarSoalKuis.length) * 100) + '%';
+      document.getElementById('quiz-question-text').textContent = soal.pertanyaan;
+
+      document.getElementById('quiz-feedback-box').classList.add('hidden');
+      document.getElementById('btn-next-question').classList.add('hidden');
+
+      const containerOpsi = document.getElementById('quiz-options-container');
+      containerOpsi.innerHTML = '';
+      const hurufOpsi = ['A', 'B', 'C', 'D'];
+
+      soal.pilihan.forEach(function(teksPilihan, indeks) {
+        const tombol = document.createElement('button');
+        tombol.className = 'quiz-option-btn w-full text-left p-4 rounded-2xl border-2 border-slate-200 bg-white hover:bg-sky-50 hover:border-sky-300 font-semibold text-sm sm:text-base text-slate-800 transition flex items-center gap-3';
+        tombol.innerHTML = '<span class="w-8 h-8 rounded-xl bg-slate-100 text-slate-700 font-extrabold flex items-center justify-center flex-shrink-0">' + hurufOpsi[indeks] + '</span><span>' + teksPilihan + '</span>';
+        tombol.onclick = function() {
+          periksaJawabanKuis(indeks);
+        };
+        containerOpsi.appendChild(tombol);
+      });
+    }
+
+    function periksaJawabanKuis(indeksDipilih) {
+      if (sudahMenjawabSoalIni) return;
+      sudahMenjawabSoalIni = true;
+
+      const soal = daftarSoalKuis[indeksSoalSaatIni];
+      const semuaTombolOpsi = document.querySelectorAll('.quiz-option-btn');
+      const feedbackBox = document.getElementById('quiz-feedback-box');
+      const feedbackTitle = document.getElementById('quiz-feedback-title');
+      const feedbackExp = document.getElementById('quiz-feedback-explanation');
+
+      semuaTombolOpsi.forEach(function(btn, idx) {
+        btn.disabled = true;
+        if (idx === soal.kunci) {
+          btn.className = 'quiz-option-btn w-full text-left p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-100 font-bold text-sm sm:text-base text-emerald-950 flex items-center gap-3';
+        }
+      });
+
+      if (indeksDipilih === soal.kunci) {
+        skorKuis += 10;
+        jumlahBenar += 1;
+        document.getElementById('quiz-score-badge').textContent = '⭐ Skor Langsung: ' + skorKuis;
+
+        feedbackBox.className = 'mt-5 p-4 sm:p-5 rounded-2xl border-2 border-emerald-400 bg-emerald-50 text-emerald-950 transition-all';
+        feedbackTitle.textContent = '✅ Benar! Jawabanmu Tepat (+10 Poin)';
+        feedbackExp.textContent = soal.penjelasan;
+        bunyikanNada('benar');
+      } else {
+        semuaTombolOpsi[indeksDipilih].className = 'quiz-option-btn w-full text-left p-4 rounded-2xl border-2 border-rose-500 bg-rose-100 font-bold text-sm sm:text-base text-rose-950 flex items-center gap-3';
+
+        feedbackBox.className = 'mt-5 p-4 sm:p-5 rounded-2xl border-2 border-rose-400 bg-rose-50 text-rose-950 transition-all';
+        feedbackTitle.textContent = '❌ Salah! Perhatikan Penjelasan Berikut:';
+        feedbackExp.textContent = soal.penjelasan;
+        bunyikanNada('salah');
+      }
+
+      feedbackBox.classList.remove('hidden');
+      const btnNext = document.getElementById('btn-next-question');
+      btnNext.classList.remove('hidden');
+
+      if (indeksSoalSaatIni === daftarSoalKuis.length - 1) {
+        document.getElementById('btn-next-label').textContent = 'Lihat Hasil Akhir 🏆';
+      } else {
+        document.getElementById('btn-next-label').textContent = 'Soal Berikutnya';
+      }
+    }
+
+    function soalBerikutnya() {
+      bunyikanNada('klik');
+      indeksSoalSaatIni++;
+      if (indeksSoalSaatIni < daftarSoalKuis.length) {
+        tampilkanSoalKuis();
+      } else {
+        tampilkanHasilAkhirKuis();
+      }
+    }
+
+    function tampilkanHasilAkhirKuis() {
+      document.getElementById('quiz-active-screen').classList.add('hidden');
+      document.getElementById('quiz-result-screen').classList.remove('hidden');
+
+      const jumlahSalah = daftarSoalKuis.length - jumlahBenar;
+      document.getElementById('result-final-score').textContent = skorKuis;
+      document.getElementById('result-correct-count').textContent = jumlahBenar + ' Soal';
+      document.getElementById('result-wrong-count').textContent = jumlahSalah + ' Soal';
+
+      const predikatEl = document.getElementById('result-predicate');
+      const pesanEl = document.getElementById('result-message');
+
+      if (skorKuis >= 80) {
+        predikatEl.textContent = '🌟 Predikat: Sangat Baik (A)!';
+        pesanEl.textContent = 'Hebat sekali! Kamu sudah menguasai bagian-bagian tubuh tumbuhan dan proses pertumbuhannya dengan sangat baik.';
+        bunyikanNada('benar');
+      } else if (skorKuis >= 60) {
+        predikatEl.textContent = '👍 Predikat: Baik (B)!';
+        pesanEl.textContent = 'Bagus! Kamu sudah memahami sebagian besar materi. Coba eksplorasi lagi model 3D agar nilaimu makin tinggi.';
+        bunyikanNada('benar');
+      } else {
+        predikatEl.textContent = '💪 Predikat: Perlu Berlatih Lagi (C)';
+        pesanEl.textContent = 'Jangan menyerah! Pelajari kembali fungsi bagian tumbuhan di Tab Isi Materi (3D) lalu ulangi kuisnya.';
+      }
+    }
+
+    function mulaiUlangKuis() {
+      bunyikanNada('klik');
+      indeksSoalSaatIni = 0;
+      skorKuis = 0;
+      jumlahBenar = 0;
+      document.getElementById('quiz-result-screen').classList.add('hidden');
+      document.getElementById('quiz-active-screen').classList.remove('hidden');
+      tampilkanSoalKuis();
+    }
+
+    // =========================================================================
+    // 6. INISIALISASI HALAMAN SAAT PERTAMA DIMUAT
+    // =========================================================================
+    window.onload = function() {
+      tampilkanSoalKuis();
+    };
+  </script>
+</body>
+</html>
